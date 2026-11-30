@@ -489,7 +489,7 @@ window.Quarto = {
 </ul>
 </div>
 </div>
-<div id="821f2316" class="cell" data-execution_count="1">
+<div id="f22e04ca" class="cell" data-execution_count="1">
 <details class="code-fold">
 <summary>Libraries and Styling</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
@@ -528,7 +528,7 @@ window.Quarto = {
 <tbody>
 <tr class="odd">
 <td><strong>Computational cost</strong></td>
-<td>Best subsets requires <span class="math inline">\(2^p\)</span> fits — infeasible for <span class="math inline">\(p \gtrsim 30\)</span></td>
+<td>Best subsets requires <span class="math inline">\(2^p\)</span> fits - infeasible for <span class="math inline">\(p \gtrsim 30\)</span></td>
 </tr>
 <tr class="even">
 <td><strong>Greedy, not global</strong></td>
@@ -536,7 +536,7 @@ window.Quarto = {
 </tr>
 <tr class="odd">
 <td><strong>Discrete selection</strong></td>
-<td>Each predictor is either in or out — no gradation of importance</td>
+<td>Each predictor is either in or out - no gradation of importance</td>
 </tr>
 <tr class="even">
 <td><strong>Instability</strong></td>
@@ -554,7 +554,7 @@ window.Quarto = {
 <h2 class="anchored" data-anchor-id="cross-validation">Cross-Validation</h2>
 <section id="why-cross-validate" class="level3">
 <h3 class="anchored" data-anchor-id="why-cross-validate">Why cross-validate?</h3>
-<p>RSS, <span class="math inline">\(R^2\)</span>, and the likelihood are computed on the <strong>training data</strong> — the same data used to fit the model. The model has already seen these observations, so in-sample fit is optimistic. <strong>Cross-validation</strong> (CV) evaluates error on observations the model has <em>not</em> seen during fitting, giving an honest estimate of <strong>out-of-sample (generalisation) error</strong>.</p>
+<p>RSS, <span class="math inline">\(R^2\)</span>, and the likelihood are computed on the <strong>training data</strong> - the same data used to fit the model. The model has already seen these observations, so in-sample fit is optimistic. <strong>Cross-validation</strong> (CV) evaluates error on observations the model has <em>not</em> seen during fitting, giving an honest estimate of <strong>out-of-sample (generalisation) error</strong>.</p>
 <div class="callout callout-style-default callout-important callout-titled" title="$k$-Fold Cross-Validation">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -574,7 +574,7 @@ window.Quarto = {
 </ol>
 </div>
 </div>
-<p><strong><span class="math inline">\(k = 5\)</span> or <span class="math inline">\(k = 10\)</span></strong> are standard choices. <strong>Leave-one-out CV (LOOCV)</strong> sets <span class="math inline">\(k = n\)</span> — it has low bias but high variance and is computationally expensive for most methods.</p>
+<p><strong><span class="math inline">\(k = 5\)</span> or <span class="math inline">\(k = 10\)</span></strong> are standard choices. <strong>Leave-one-out CV (LOOCV)</strong> sets <span class="math inline">\(k = n\)</span> - it has low bias but high variance and is computationally expensive for most methods.</p>
 </section>
 <section id="the-loocv-shortcut-for-ols" class="level3">
 <h3 class="anchored" data-anchor-id="the-loocv-shortcut-for-ols">The LOOCV shortcut for OLS</h3>
@@ -583,7 +583,7 @@ window.Quarto = {
 \text{LOOCV} = \frac{1}{n}\sum_{i=1}^n \left(\frac{e_i}{1 - h_{ii}}\right)^2,
 \]</span></p>
 <p>where <span class="math inline">\(e_i = y_i - \hat{y}_i\)</span> is the ordinary residual and <span class="math inline">\(h_{ii}\)</span> is the <span class="math inline">\(i\)</span>-th diagonal of the hat matrix <span class="math inline">\(\mathbf{H} = \mathbf{X}(\mathbf{X}^\top\mathbf{X})^{-1}\mathbf{X}^\top\)</span>. Observations with high leverage <span class="math inline">\(h_{ii}\)</span> have large influence on the LOOCV score. This formula is computationally free once <span class="math inline">\(\mathbf{H}\)</span> is computed.</p>
-<div id="ea831e8f" class="cell" data-output-location="fragment" data-execution_count="2">
+<div id="521528ff" class="cell" data-output-location="fragment" data-execution_count="2">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>housing <span class="op">=</span> fetch_california_housing(as_frame<span class="op">=</span><span class="va">True</span>)</span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>df <span class="op">=</span> housing.frame.copy()</span>
 <span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>df.columns <span class="op">=</span> [c.lower() <span class="cf">for</span> c <span class="kw">in</span> df.columns]</span>
@@ -625,7 +625,7 @@ Full (8 predictors)                      0.5279</code></pre>
 </section>
 <section id="why-regularize" class="level2">
 <h2 class="anchored" data-anchor-id="why-regularize">Why Regularize?</h2>
-<p>When <span class="math inline">\(p\)</span> is large relative to <span class="math inline">\(n\)</span>, or when predictors are highly correlated, <span class="math inline">\((\mathbf{X}^\top\mathbf{X})^{-1}\)</span> becomes ill-conditioned. OLS coefficients have <strong>high variance</strong> — tiny changes in the data lead to large changes in <span class="math inline">\(\hat{\boldsymbol{\beta}}\)</span>.</p>
+<p>When <span class="math inline">\(p\)</span> is large relative to <span class="math inline">\(n\)</span>, or when predictors are highly correlated, <span class="math inline">\((\mathbf{X}^\top\mathbf{X})^{-1}\)</span> becomes ill-conditioned. OLS coefficients have <strong>high variance</strong> - tiny changes in the data lead to large changes in <span class="math inline">\(\hat{\boldsymbol{\beta}}\)</span>.</p>
 <p>Regularization adds a <strong>penalty on the size of <span class="math inline">\(\boldsymbol{\beta}\)</span></strong> to the least squares objective, trading a little bias for a large reduction in variance. The two equivalent formulations are:</p>
 <ul>
 <li><strong>Penalty form</strong>: <span class="math inline">\(\min_{\boldsymbol{\beta}}\; \|\mathbf{y} - \mathbf{X}\boldsymbol{\beta}\|^2_2 + \lambda\|\boldsymbol{\beta}\|_q\)</span></li>
@@ -659,17 +659,17 @@ X_j \leftarrow \frac{X_j - \bar{X}_j}{s_j}.
 \]</span></p>
 </div>
 </div>
-<p>Adding <span class="math inline">\(\lambda\mathbf{I}\)</span> shifts every eigenvalue of <span class="math inline">\(\mathbf{X}^\top\mathbf{X}\)</span> up by <span class="math inline">\(\lambda\)</span>, making the matrix invertible for any <span class="math inline">\(\lambda &gt; 0\)</span> regardless of multicollinearity. Ridge shrinks all coefficients <strong>toward zero</strong> but <strong>never sets them exactly to zero</strong> — all predictors are retained. It is particularly useful when predictors are correlated.</p>
+<p>Adding <span class="math inline">\(\lambda\mathbf{I}\)</span> shifts every eigenvalue of <span class="math inline">\(\mathbf{X}^\top\mathbf{X}\)</span> up by <span class="math inline">\(\lambda\)</span>, making the matrix invertible for any <span class="math inline">\(\lambda &gt; 0\)</span> regardless of multicollinearity. Ridge shrinks all coefficients <strong>toward zero</strong> but <strong>never sets them exactly to zero</strong> - all predictors are retained. It is particularly useful when predictors are correlated.</p>
 </section>
 <section id="lasso-l_1-penalty" class="level2">
 <h2 class="anchored" data-anchor-id="lasso-l_1-penalty">Lasso (<span class="math inline">\(L_1\)</span> Penalty)</h2>
-<div class="callout callout-style-default callout-important callout-titled" title="Lasso — Least Absolute Shrinkage and Selection Operator">
+<div class="callout callout-style-default callout-important callout-titled" title="Lasso - Least Absolute Shrinkage and Selection Operator">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Important</span>Lasso — Least Absolute Shrinkage and Selection Operator
+<span class="screen-reader-only">Important</span>Lasso - Least Absolute Shrinkage and Selection Operator
 </div>
 </div>
 <div class="callout-body-container callout-body">
@@ -677,15 +677,15 @@ X_j \leftarrow \frac{X_j - \bar{X}_j}{s_j}.
 <p>where <span class="math inline">\(\|\boldsymbol{\beta}\|_1 = \sum_j |\beta_j|\)</span>.</p>
 </div>
 </div>
-<p>The <span class="math inline">\(L_1\)</span> penalty induces <strong>sparsity</strong>: for large enough <span class="math inline">\(\lambda\)</span>, some <span class="math inline">\(\hat{\beta}_j\)</span> are set <strong>exactly to zero</strong>, so Lasso simultaneously shrinks and selects predictors. There is no closed-form solution — fitting requires coordinate descent.</p>
+<p>The <span class="math inline">\(L_1\)</span> penalty induces <strong>sparsity</strong>: for large enough <span class="math inline">\(\lambda\)</span>, some <span class="math inline">\(\hat{\beta}_j\)</span> are set <strong>exactly to zero</strong>, so Lasso simultaneously shrinks and selects predictors. There is no closed-form solution - fitting requires coordinate descent.</p>
 <section id="why-does-sparsity-happen" class="level3">
 <h3 class="anchored" data-anchor-id="why-does-sparsity-happen">Why does sparsity happen?</h3>
-<p>In the constraint form, the <span class="math inline">\(L_1\)</span> constraint region is a <strong>diamond</strong> with sharp corners on the coordinate axes. The RSS contours are ellipses expanding outward from the OLS solution. As the constraint tightens, the first contact between the ellipse and the diamond most often occurs at a <strong>corner</strong> — where one or more <span class="math inline">\(\beta_j = 0\)</span> exactly. The <span class="math inline">\(L_2\)</span> constraint region (a smooth sphere) has no corners, which is why Ridge never produces exact zeros.</p>
-<div id="b02156c9" class="cell" data-execution_count="3">
+<p>In the constraint form, the <span class="math inline">\(L_1\)</span> constraint region is a <strong>diamond</strong> with sharp corners on the coordinate axes. The RSS contours are ellipses expanding outward from the OLS solution. As the constraint tightens, the first contact between the ellipse and the diamond most often occurs at a <strong>corner</strong> - where one or more <span class="math inline">\(\beta_j = 0\)</span> exactly. The <span class="math inline">\(L_2\)</span> constraint region (a smooth sphere) has no corners, which is why Ridge never produces exact zeros.</p>
+<div id="810b58af" class="cell" data-execution_count="3">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img src="regularization_files/figure-html/cell-4-output-1.png" width="1140" height="492" class="figure-img"></p>
+<p><img src="regularization_files/figure-html/cell-4-output-1.png" width="1143" height="494" class="figure-img"></p>
 <figcaption>Constraint regions for Ridge (L₂ ball, left) and Lasso (L₁ diamond, right). RSS contours are shown as ellipses centred at the OLS solution. The Lasso solution touches a corner, setting β₁ = 0 exactly.</figcaption>
 </figure>
 </div>
@@ -764,7 +764,7 @@ X_j \leftarrow \frac{X_j - \bar{X}_j}{s_j}.
 <section id="regularization-paths" class="level2">
 <h2 class="anchored" data-anchor-id="regularization-paths">Regularization Paths</h2>
 <p>The regularization path shows how coefficients change as <span class="math inline">\(\lambda\)</span> increases. Ridge shrinks all coefficients smoothly; Lasso sets some to exactly zero at a specific threshold.</p>
-<div id="211e2cb1" class="cell" data-execution_count="4">
+<div id="7ae8caac" class="cell" data-execution_count="4">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>feature_names <span class="op">=</span> [<span class="st">'MedInc'</span>, <span class="st">'HouseAge'</span>, <span class="st">'AveRooms'</span>, <span class="st">'AveBedrms'</span>,</span>
 <span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>                 <span class="st">'AveOccup'</span>, <span class="st">'Population'</span>, <span class="st">'Latitude'</span>, <span class="st">'Longitude'</span>]</span>
 <span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>alphas <span class="op">=</span> np.logspace(<span class="op">-</span><span class="dv">3</span>, <span class="dv">4</span>, <span class="dv">200</span>)</span>
@@ -793,13 +793,13 @@ X_j \leftarrow \frac{X_j - \bar{X}_j}{s_j}.
 <span id="cb4-26"><a href="#cb4-26" aria-hidden="true" tabindex="-1"></a>    ax.set_xlabel(<span class="st">'$</span><span class="ch">\\</span><span class="st">log_</span><span class="sc">{10}</span><span class="st">(</span><span class="ch">\\</span><span class="st">lambda)$'</span>)<span class="op">;</span> ax.set_ylabel(<span class="st">'Coefficient value'</span>)</span>
 <span id="cb4-27"><a href="#cb4-27" aria-hidden="true" tabindex="-1"></a>    ax.set_title(title)<span class="op">;</span> ax.legend(fontsize<span class="op">=</span><span class="dv">7</span>, ncol<span class="op">=</span><span class="dv">2</span>)</span>
 <span id="cb4-28"><a href="#cb4-28" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-29"><a href="#cb4-29" aria-hidden="true" tabindex="-1"></a>plt.suptitle(<span class="st">'Regularization Paths — California Housing'</span>, fontsize<span class="op">=</span><span class="dv">13</span>, y<span class="op">=</span><span class="fl">1.02</span>)</span>
+<span id="cb4-29"><a href="#cb4-29" aria-hidden="true" tabindex="-1"></a>plt.suptitle(<span class="st">'Regularization Paths - California Housing'</span>, fontsize<span class="op">=</span><span class="dv">13</span>, y<span class="op">=</span><span class="fl">1.02</span>)</span>
 <span id="cb4-30"><a href="#cb4-30" aria-hidden="true" tabindex="-1"></a>plt.tight_layout()</span>
 <span id="cb4-31"><a href="#cb4-31" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img src="regularization_files/figure-html/cell-5-output-1.png" width="1334" height="492" class="figure-img"></p>
+<p><img src="regularization_files/figure-html/cell-5-output-1.png" width="1336" height="494" class="figure-img"></p>
 <figcaption>Coefficient paths for Ridge (left) and Lasso (right) on California housing. Ridge shrinks all coefficients smoothly; Lasso zeroes some out, performing variable selection. The dashed red line marks the CV-selected λ.</figcaption>
 </figure>
 </div>
@@ -811,7 +811,7 @@ X_j \leftarrow \frac{X_j - \bar{X}_j}{s_j}.
 <p>We demonstrate the full workflow on <code>sklearn</code>’s diabetes dataset: <span class="math inline">\(n = 442\)</span> patients, <span class="math inline">\(p = 10\)</span> predictors (age, sex, BMI, blood pressure, and six serum measurements), and a continuous response measuring disease progression one year after baseline. The predictors are already mean-centred and scaled.</p>
 <section id="train-test-split" class="level3">
 <h3 class="anchored" data-anchor-id="train-test-split">Train-test split</h3>
-<div id="e50aea68" class="cell" data-execution_count="5">
+<div id="b32a9d5b" class="cell" data-execution_count="5">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>diabetes  <span class="op">=</span> load_diabetes()</span>
 <span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>X_diab    <span class="op">=</span> pd.DataFrame(diabetes.data, columns<span class="op">=</span>diabetes.feature_names)</span>
 <span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>y_diab    <span class="op">=</span> pd.Series(diabetes.target, name<span class="op">=</span><span class="st">'progression'</span>)</span>
@@ -827,27 +827,27 @@ X_j \leftarrow \frac{X_j - \bar{X}_j}{s_j}.
 </section>
 <section id="fitting-ridge-lasso-and-elastic-net" class="level3">
 <h3 class="anchored" data-anchor-id="fitting-ridge-lasso-and-elastic-net">Fitting Ridge, Lasso, and Elastic Net</h3>
-<div id="beea0a6c" class="cell" data-execution_count="6">
+<div id="3629896d" class="cell" data-execution_count="6">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>ridge_model <span class="op">=</span> Ridge(alpha<span class="op">=</span><span class="dv">1</span>).fit(X_train, y_train)</span>
 <span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>lasso_model <span class="op">=</span> Lasso(alpha<span class="op">=</span><span class="dv">1</span>).fit(X_train, y_train)</span>
 <span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>enet_model  <span class="op">=</span> ElasticNet(alpha<span class="op">=</span><span class="dv">1</span>, l1_ratio<span class="op">=</span><span class="fl">0.5</span>).fit(X_train, y_train)</span>
 <span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Ridge  (α=1) — Features retained: </span><span class="sc">{</span>(ridge_model.coef_ <span class="op">!=</span> <span class="dv">0</span>)<span class="sc">.</span><span class="bu">sum</span>()<span class="sc">}</span><span class="ss">/10"</span></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Ridge  (α=1) - Features retained: </span><span class="sc">{</span>(ridge_model.coef_ <span class="op">!=</span> <span class="dv">0</span>)<span class="sc">.</span><span class="bu">sum</span>()<span class="sc">}</span><span class="ss">/10"</span></span>
 <span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>      <span class="ss">f"   Test MSE: </span><span class="sc">{</span>np<span class="sc">.</span>mean((ridge_model.predict(X_test) <span class="op">-</span> y_test)<span class="op">**</span><span class="dv">2</span>)<span class="sc">:.2f}</span><span class="ss">"</span>)</span>
-<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Lasso  (α=1) — Features retained: </span><span class="sc">{</span>(lasso_model.coef_ <span class="op">!=</span> <span class="dv">0</span>)<span class="sc">.</span><span class="bu">sum</span>()<span class="sc">}</span><span class="ss">/10"</span></span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Lasso  (α=1) - Features retained: </span><span class="sc">{</span>(lasso_model.coef_ <span class="op">!=</span> <span class="dv">0</span>)<span class="sc">.</span><span class="bu">sum</span>()<span class="sc">}</span><span class="ss">/10"</span></span>
 <span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>      <span class="ss">f"   Test MSE: </span><span class="sc">{</span>np<span class="sc">.</span>mean((lasso_model.predict(X_test) <span class="op">-</span> y_test)<span class="op">**</span><span class="dv">2</span>)<span class="sc">:.2f}</span><span class="ss">"</span>)</span>
-<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"ElNet  (α=1) — Features retained: </span><span class="sc">{</span>(enet_model.coef_ <span class="op">!=</span> <span class="dv">0</span>)<span class="sc">.</span><span class="bu">sum</span>()<span class="sc">}</span><span class="ss">/10"</span></span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"ElNet  (α=1) - Features retained: </span><span class="sc">{</span>(enet_model.coef_ <span class="op">!=</span> <span class="dv">0</span>)<span class="sc">.</span><span class="bu">sum</span>()<span class="sc">}</span><span class="ss">/10"</span></span>
 <span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>      <span class="ss">f"   Test MSE: </span><span class="sc">{</span>np<span class="sc">.</span>mean((enet_model.predict(X_test) <span class="op">-</span> y_test)<span class="op">**</span><span class="dv">2</span>)<span class="sc">:.2f}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>Ridge  (α=1) — Features retained: 10/10   Test MSE: 3105.47
-Lasso  (α=1) — Features retained: 3/10   Test MSE: 3433.16
-ElNet  (α=1) — Features retained: 9/10   Test MSE: 5554.23</code></pre>
+<pre><code>Ridge  (α=1) - Features retained: 10/10   Test MSE: 3105.47
+Lasso  (α=1) - Features retained: 3/10   Test MSE: 3433.16
+ElNet  (α=1) - Features retained: 9/10   Test MSE: 5554.23</code></pre>
 </div>
 </div>
 </section>
 <section id="choosing-lambda-by-cross-validation" class="level3">
 <h3 class="anchored" data-anchor-id="choosing-lambda-by-cross-validation">Choosing <span class="math inline">\(\lambda\)</span> by cross-validation</h3>
-<div id="67994a58" class="cell" data-execution_count="7">
+<div id="c3b0f4d2" class="cell" data-execution_count="7">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>ridge_cv_d <span class="op">=</span> RidgeCV(alphas<span class="op">=</span>np.logspace(<span class="op">-</span><span class="dv">3</span>, <span class="dv">4</span>, <span class="dv">100</span>), cv<span class="op">=</span><span class="dv">10</span>).fit(X_train, y_train)</span>
 <span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>lasso_cv_d <span class="op">=</span> LassoCV(alphas<span class="op">=</span>np.logspace(<span class="op">-</span><span class="dv">3</span>, <span class="dv">2</span>, <span class="dv">100</span>), cv<span class="op">=</span><span class="dv">10</span>,</span>
 <span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>                     max_iter<span class="op">=</span><span class="dv">10_000</span>, random_state<span class="op">=</span><span class="dv">42</span>).fit(X_train, y_train)</span>
@@ -867,7 +867,7 @@ ElNet best λ:   0.0045   l1_ratio: 1.00</code></pre>
 </section>
 <section id="comparing-all-methods" class="level3">
 <h3 class="anchored" data-anchor-id="comparing-all-methods">Comparing all methods</h3>
-<div id="f9c11d4a" class="cell" data-execution_count="8">
+<div id="97907fc2" class="cell" data-execution_count="8">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>ols_model <span class="op">=</span> LinearRegression().fit(X_train, y_train)</span>
 <span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>models <span class="op">=</span> {</span>
 <span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>    <span class="st">'OLS'</span>:                    ols_model,</span>

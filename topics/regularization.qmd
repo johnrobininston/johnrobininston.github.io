@@ -51,9 +51,9 @@ become severe as $p$ grows.
 
 | Limitation | Detail |
 |---|---|
-| **Computational cost** | Best subsets requires $2^p$ fits — infeasible for $p \gtrsim 30$ |
+| **Computational cost** | Best subsets requires $2^p$ fits - infeasible for $p \gtrsim 30$ |
 | **Greedy, not global** | Stepwise methods can miss the truly optimal subset |
-| **Discrete selection** | Each predictor is either in or out — no gradation of importance |
+| **Discrete selection** | Each predictor is either in or out - no gradation of importance |
 | **Instability** | Small changes in data can produce very different selected subsets |
 | **Fails when $p \geq n$** | The full model cannot be estimated when predictors outnumber observations |
 
@@ -65,7 +65,7 @@ works when $p \gg n$.
 
 ### Why cross-validate?
 
-RSS, $R^2$, and the likelihood are computed on the **training data** — the same
+RSS, $R^2$, and the likelihood are computed on the **training data** - the same
 data used to fit the model. The model has already seen these observations, so
 in-sample fit is optimistic. **Cross-validation** (CV) evaluates error on
 observations the model has *not* seen during fitting, giving an honest estimate
@@ -84,7 +84,7 @@ model fit without its fold.
 :::
 
 **$k = 5$ or $k = 10$** are standard choices. **Leave-one-out CV (LOOCV)** sets
-$k = n$ — it has low bias but high variance and is computationally expensive
+$k = n$ - it has low bias but high variance and is computationally expensive
 for most methods.
 
 ### The LOOCV shortcut for OLS
@@ -140,7 +140,7 @@ hyperparameter** $\lambda$.
 
 When $p$ is large relative to $n$, or when predictors are highly correlated,
 $(\mathbf{X}^\top\mathbf{X})^{-1}$ becomes ill-conditioned. OLS coefficients
-have **high variance** — tiny changes in the data lead to large changes in
+have **high variance** - tiny changes in the data lead to large changes in
 $\hat{\boldsymbol{\beta}}$.
 
 Regularization adds a **penalty on the size of $\boldsymbol{\beta}$** to the
@@ -184,13 +184,13 @@ $$
 Adding $\lambda\mathbf{I}$ shifts every eigenvalue of
 $\mathbf{X}^\top\mathbf{X}$ up by $\lambda$, making the matrix invertible for
 any $\lambda > 0$ regardless of multicollinearity. Ridge shrinks all
-coefficients **toward zero** but **never sets them exactly to zero** — all
+coefficients **toward zero** but **never sets them exactly to zero** - all
 predictors are retained. It is particularly useful when predictors are
 correlated.
 
 ## Lasso ($L_1$ Penalty)
 
-::: {.callout-important title="Lasso — Least Absolute Shrinkage and Selection Operator"}
+::: {.callout-important title="Lasso - Least Absolute Shrinkage and Selection Operator"}
 $$\hat{\boldsymbol{\beta}}_{\text{lasso}} = \underset{\boldsymbol{\beta}}{\arg\min}\; \|\mathbf{y} - \mathbf{X}\boldsymbol{\beta}\|^2_2 + \lambda\|\boldsymbol{\beta}\|_1,$$
 
 where $\|\boldsymbol{\beta}\|_1 = \sum_j |\beta_j|$.
@@ -198,7 +198,7 @@ where $\|\boldsymbol{\beta}\|_1 = \sum_j |\beta_j|$.
 
 The $L_1$ penalty induces **sparsity**: for large enough $\lambda$, some
 $\hat{\beta}_j$ are set **exactly to zero**, so Lasso simultaneously shrinks
-and selects predictors. There is no closed-form solution — fitting requires
+and selects predictors. There is no closed-form solution - fitting requires
 coordinate descent.
 
 ### Why does sparsity happen?
@@ -206,7 +206,7 @@ coordinate descent.
 In the constraint form, the $L_1$ constraint region is a **diamond** with sharp
 corners on the coordinate axes. The RSS contours are ellipses expanding outward
 from the OLS solution. As the constraint tightens, the first contact between
-the ellipse and the diamond most often occurs at a **corner** — where one or
+the ellipse and the diamond most often occurs at a **corner** - where one or
 more $\beta_j = 0$ exactly. The $L_2$ constraint region (a smooth sphere) has
 no corners, which is why Ridge never produces exact zeros.
 
@@ -316,7 +316,7 @@ for ax, title, best_a in [(axes[0], 'Ridge Coefficient Path', ridge_cv.alpha_),
     ax.set_xlabel('$\\log_{10}(\\lambda)$'); ax.set_ylabel('Coefficient value')
     ax.set_title(title); ax.legend(fontsize=7, ncol=2)
 
-plt.suptitle('Regularization Paths — California Housing', fontsize=13, y=1.02)
+plt.suptitle('Regularization Paths - California Housing', fontsize=13, y=1.02)
 plt.tight_layout()
 plt.show()
 ```
@@ -348,11 +348,11 @@ ridge_model = Ridge(alpha=1).fit(X_train, y_train)
 lasso_model = Lasso(alpha=1).fit(X_train, y_train)
 enet_model  = ElasticNet(alpha=1, l1_ratio=0.5).fit(X_train, y_train)
 
-print(f"Ridge  (α=1) — Features retained: {(ridge_model.coef_ != 0).sum()}/10"
+print(f"Ridge  (α=1) - Features retained: {(ridge_model.coef_ != 0).sum()}/10"
       f"   Test MSE: {np.mean((ridge_model.predict(X_test) - y_test)**2):.2f}")
-print(f"Lasso  (α=1) — Features retained: {(lasso_model.coef_ != 0).sum()}/10"
+print(f"Lasso  (α=1) - Features retained: {(lasso_model.coef_ != 0).sum()}/10"
       f"   Test MSE: {np.mean((lasso_model.predict(X_test) - y_test)**2):.2f}")
-print(f"ElNet  (α=1) — Features retained: {(enet_model.coef_ != 0).sum()}/10"
+print(f"ElNet  (α=1) - Features retained: {(enet_model.coef_ != 0).sum()}/10"
       f"   Test MSE: {np.mean((enet_model.predict(X_test) - y_test)**2):.2f}")
 ```
 

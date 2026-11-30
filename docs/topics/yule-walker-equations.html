@@ -28,6 +28,41 @@ ul.task-list li input[type="checkbox"] {
   margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
   vertical-align: middle;
 }
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
 </style>
 
 
@@ -358,8 +393,10 @@ window.Quarto = {
     <h2 id="toc-title">On this page</h2>
    
   <ul>
-  <li><a href="#yule-walker-equations" id="toc-yule-walker-equations" class="nav-link active" data-scroll-target="#yule-walker-equations"><span class="header-section-number">0.1</span> Yule-Walker Equations</a></li>
-  <li><a href="#references" id="toc-references" class="nav-link" data-scroll-target="#references"><span class="header-section-number">0.2</span> References</a></li>
+  <li><a href="#introduction" id="toc-introduction" class="nav-link active" data-scroll-target="#introduction"><span class="header-section-number">1</span> Introduction</a></li>
+  <li><a href="#definition-and-properties" id="toc-definition-and-properties" class="nav-link" data-scroll-target="#definition-and-properties"><span class="header-section-number">2</span> Definition and Properties</a></li>
+  <li><a href="#python-application" id="toc-python-application" class="nav-link" data-scroll-target="#python-application"><span class="header-section-number">3</span> Python Application</a></li>
+  <li><a href="#related-topics" id="toc-related-topics" class="nav-link" data-scroll-target="#related-topics"><span class="header-section-number">4</span> Related Topics</a></li>
   </ul>
 </nav>
     </div>
@@ -398,25 +435,70 @@ window.Quarto = {
 </header>
 
 
-<section id="yule-walker-equations" class="level3" data-number="0.1">
-<h3 data-number="0.1" class="anchored" data-anchor-id="yule-walker-equations"><span class="header-section-number">0.1</span> Yule-Walker Equations</h3>
-<p>For a causal <span class="math inline">\(AR(p)\)</span> process <span class="math inline">\(X_t = \phi_1X_{t-1}+\dots+\phi_pX_{t-p}+Z_t\)</span>, multiplying through by <span class="math inline">\(X_{t-k}\)</span> and taking expectations gives the <strong>Yule-Walker equations</strong> relating the AR coefficients to the ACF: <span class="math display">\[
-\rho_X(k) - \phi_1\rho_X(k-1) - \dots - \phi_p\rho_X(k-p) = 0, \qquad k \geq 1.
+<div id="819e50c0" class="cell" data-execution_count="1">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> scipy.linalg <span class="im">import</span> toeplitz</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> statsmodels.tsa.arima_process <span class="im">import</span> ArmaProcess</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<section id="introduction" class="level2" data-number="1">
+<h2 data-number="1" class="anchored" data-anchor-id="introduction"><span class="header-section-number">1</span> Introduction</h2>
+<p>The Yule-Walker equations connect the autocorrelation of a stationary autoregression to its coefficients. They provide a direct way to estimate an AR model from sample autocovariances and underpin a common method for computing partial autocorrelations.</p>
+</section>
+<section id="definition-and-properties" class="level2" data-number="2">
+<h2 data-number="2" class="anchored" data-anchor-id="definition-and-properties"><span class="header-section-number">2</span> Definition and Properties</h2>
+<div class="definition" data-title="Yule-Walker Equations">
+<p>For a causal <a href="../topics/autoregressive-processes.html">AR</a> process of order <span class="math inline">\(p\)</span>, take the covariance of the AR equation with <span class="math inline">\(X_{t-k}\)</span>. This gives the <strong>Yule-Walker equations</strong> for the <a href="../topics/autocovariance-and-autocorrelation-function.html">ACF</a> <span class="math inline">\(\rho_X\)</span>: <span class="math display">\[
+\rho_X(k) = \sum_{j=1}^p \phi_j\rho_X(k-j), \qquad k \geq 1.
 \]</span></p>
 <p>In matrix form, using the first <span class="math inline">\(p\)</span> equations (<span class="math inline">\(k=1,\dots,p\)</span>), <span class="math display">\[
-\Gamma_p\, \vec\phi = \vec\gamma_p, \qquad \Gamma_p = [\gamma(i-j)]_{i,j=1}^p, \quad \vec\gamma_p = (\gamma(1),\dots,\gamma(p))^T,
-\]</span> which can be solved for <span class="math inline">\(\vec\phi = (\phi_1,\dots,\phi_p)^T\)</span> given the ACVF <span class="math inline">\(\gamma\)</span>, and <span class="math inline">\(\sigma_Z^2\)</span> then follows from the <span class="math inline">\(k=0\)</span> equation.</p>
-<p><strong>Use in estimation.</strong> Replacing the theoretical <span class="math inline">\(\rho_X, \gamma_X\)</span> by their sample counterparts <span class="math inline">\(\hat\rho, \hat\gamma\)</span> (see <a href="../topics/autocovariance-and-autocorrelation-function.html">Autocovariance and Autocorrelation Function</a>) yields the <strong>method-of-moments</strong> estimator <span class="math inline">\(\hat\phi\)</span> of the AR coefficients — computationally cheap but generally less efficient than <a href="../topics/maximum-likelihood-estimation.html">Maximum Likelihood Estimation</a>.</p>
+\Gamma_p\, \vec\phi = \vec\gamma_p,
+\qquad \Gamma_p = [\gamma(i-j)]_{i,j=1}^p,
+\quad \vec\gamma_p = (\gamma(1),\dots,\gamma(p))^T.
+\]</span> where <span class="math inline">\(\gamma\)</span> is the <a href="../topics/autocovariance-and-autocorrelation-function.html">ACVF</a>. Solve for <span class="math inline">\(\vec\phi = (\phi_1,\dots,\phi_p)^T\)</span>. The lag-zero equation gives the innovation variance <span class="math inline">\(\sigma_Z^2=\gamma(0)-\vec\phi^T\vec\gamma_p\)</span>.</p>
+</div>
+<div class="intuition">
+<p>A lagged observation is correlated with the current value because it is correlated with the predictors in the AR equation. The current innovation is uncorrelated with past observations, so its contribution vanishes when taking the covariance with a past value.</p>
+</div>
+<p><strong>Use in estimation.</strong> Replacing the theoretical <span class="math inline">\(\rho_X, \gamma_X\)</span> by their sample counterparts <span class="math inline">\(\hat\rho, \hat\gamma\)</span> (see <a href="../topics/autocovariance-and-autocorrelation-function.html">Autocovariance and Autocorrelation Function</a>) yields the <strong>method-of-moments</strong> estimator <span class="math inline">\(\hat\phi\)</span> of the AR coefficients - computationally cheap but generally less efficient than <a href="../topics/maximum-likelihood-estimation.html">Maximum Likelihood Estimation</a>.</p>
 <p><strong>Use in PACF.</strong> Solving the Yule-Walker system at successively increasing orders <span class="math inline">\(h=1,2,\dots\)</span> and reading off the last coefficient <span class="math inline">\(\hat\phi_{hh}\)</span> at each order gives the sample <a href="../topics/partial-autocorrelation-function.html">PACF</a>. This is done efficiently and recursively by the <a href="../topics/durbin-levinson-algorithm.html">Durbin-Levinson Algorithm</a> rather than solving each linear system from scratch.</p>
 <p><strong>Example (AR(2)).</strong> From <span class="math inline">\(\rho_X(1) = \phi_1 + \phi_2\rho_X(1)\)</span> and <span class="math inline">\(\rho_X(2) = \phi_1\rho_X(1)+\phi_2\)</span>, one obtains <span class="math display">\[
 \rho_X(1) = \frac{\phi_1}{1-\phi_2}, \qquad \rho_X(2) = \phi_1\rho_X(1) + \phi_2.
 \]</span></p>
 </section>
-<section id="references" class="level3" data-number="0.2">
-<h3 data-number="0.2" class="anchored" data-anchor-id="references"><span class="header-section-number">0.2</span> References</h3>
+<section id="python-application" class="level2" data-number="3">
+<h2 data-number="3" class="anchored" data-anchor-id="python-application"><span class="header-section-number">3</span> Python Application</h2>
+<p>Generate an AR(2) with coefficients <span class="math inline">\(0.6\)</span> and <span class="math inline">\(-0.25\)</span>. Estimate the autocovariance at lags 0, 1 and 2 by dividing the centered cross-products by the number of observations. Use these values to build the matrix and solve for the coefficients and innovation variance.</p>
+<div id="28fdcdca" class="cell" data-execution_count="2">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>rng <span class="op">=</span> np.random.default_rng(<span class="dv">42</span>)</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>process <span class="op">=</span> ArmaProcess([<span class="dv">1</span>, <span class="op">-</span><span class="fl">0.6</span>, <span class="fl">0.25</span>], [<span class="dv">1</span>])</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>series <span class="op">=</span> process.generate_sample(<span class="dv">2000</span>, burnin<span class="op">=</span><span class="dv">200</span>, distrvs<span class="op">=</span>rng.normal)</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>centered <span class="op">=</span> series <span class="op">-</span> series.mean()</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>gamma <span class="op">=</span> np.array([</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>    centered[:<span class="bu">len</span>(series) <span class="op">-</span> lag] <span class="op">@</span> centered[lag:] <span class="op">/</span> <span class="bu">len</span>(series)</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> lag <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">3</span>)</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>])</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>estimated_phi <span class="op">=</span> np.linalg.solve(toeplitz(gamma[:<span class="dv">2</span>]), gamma[<span class="dv">1</span>:])</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>innovation_variance <span class="op">=</span> gamma[<span class="dv">0</span>] <span class="op">-</span> estimated_phi <span class="op">@</span> gamma[<span class="dv">1</span>:]</span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Estimated AR coefficients:"</span>, estimated_phi.<span class="bu">round</span>(<span class="dv">3</span>))</span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Estimated innovation variance: </span><span class="sc">{</span>innovation_variance<span class="sc">:.3f}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>Estimated AR coefficients: [ 0.627 -0.255]
+Estimated innovation variance: 1.016</code></pre>
+</div>
+</div>
+</section>
+<section id="related-topics" class="level2" data-number="4">
+<h2 data-number="4" class="anchored" data-anchor-id="related-topics"><span class="header-section-number">4</span> Related Topics</h2>
 <ul>
 <li><a href="../topics/autoregressive-processes.html">Autoregressive Processes</a></li>
 <li><a href="../topics/durbin-levinson-algorithm.html">Durbin-Levinson Algorithm</a></li>
+<li><a href="../topics/partial-autocorrelation-function.html">Partial Autocorrelation Function</a></li>
 </ul>
 
 

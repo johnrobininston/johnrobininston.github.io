@@ -1,0 +1,150 @@
+---
+id: dynamic-regression-with-arima-errors
+aliases: []
+tags: [time-series]
+title: Dynamic Regression with ARIMA Errors
+author: John Robin Inston
+date: 2026-11-29
+number-sections: true
+title-block-banner: false
+code-fold: true
+jupyter: website
+---
+
+```{python}
+import numpy as np
+from statsmodels.tsa.arima.model import ARIMA
+import plotly.graph_objects as go
+from IPython.display import HTML, display
+
+frappe = go.layout.Template(layout=go.Layout(
+    paper_bgcolor="#303446",
+    plot_bgcolor="#303446",
+    font=dict(color="#c6d0f5"),
+    colorway=["#8caaee", "#ef9f76"],
+    xaxis=dict(gridcolor="#414559", zerolinecolor="#626880"),
+    yaxis=dict(gridcolor="#414559", zerolinecolor="#626880"),
+))
+
+
+def show_plot(fig, load_plotly=False):
+    fig.update_layout(
+        template=frappe, height=340, autosize=True, hovermode="x unified",
+        margin=dict(l=48, r=24, t=52, b=48),
+        legend=dict(orientation="h", x=0, y=1.02, yanchor="bottom"),
+    )
+    display(HTML(fig.to_html(
+        full_html=False,
+        include_plotlyjs="cdn" if load_plotly else False,
+        default_width="92%", config=dict(responsive=True),
+    )))
+```
+
+## Introduction
+
+Some time series respond to predictors such as holidays, prices, or
+weather, and still show serial dependence after accounting for those
+predictors. Regression with ARIMA errors combines a regression for the
+predictor effects with a time-series model for the remaining variation.
+It is useful when both affect the forecast.
+
+## Definition and Properties
+
+:::{.definition data-title="Regression with ARIMA Errors"}
+
+In **regression with ARIMA errors**, write
+
+$$
+Y_t=\beta_0+\boldsymbol\beta^\top\mathbf x_t+u_t,
+\qquad
+\phi(B)(1-B)^d u_t=\theta(B)Z_t.
+$$
+
+Here $\mathbf x_t$ is the vector of predictors, $\beta_0$ is the intercept,
+and $\boldsymbol\beta$ contains the predictor coefficients. The regression
+error $u_t$ follows an [[arima-processes|ARIMA process]]. The backshift
+operator $B$ sends $u_t$ to $u_{t-1}$. The polynomials $\phi$ and $\theta$
+contain the autoregressive and moving average coefficients, $d$ is the
+differencing order, and $Z_t$ is the model's white-noise innovation.
+
+:::
+
+:::{.intuition}
+
+Suppose a promotion raises weekly sales, and sales last week were also
+higher than the regression predicted. The new forecast can include the
+effect of the upcoming promotion and part of last week's unexplained
+increase. The regression handles the promotion, while the ARIMA error
+model handles how the unexplained part carries forward.
+
+:::
+
+### Estimation and forecasting
+
+Serially correlated regression errors change the uncertainty of
+coefficient estimates. Fit the regression and error model jointly, and
+check the resulting innovations for residual serial correlation with
+tools such as the [[ljung-box-test|Ljung-Box test]].
+
+Forecasts require values of the predictors over the forecast horizon.
+Calendar indicators are known ahead of time. Weather or prices may
+require separate forecasts or explicit scenarios. Standard intervals
+conditional on one predictor path leave out uncertainty in that path.
+In evaluation, use predictor values or forecasts that would have been
+available at each origin.
+
+## Python Application
+
+Simulate weekly sales with a scheduled promotion that adds two units and
+an AR(1) regression error. Fit the model on the first 160 weeks. Compare a
+forecast using the known promotion schedule with a scenario that cancels
+all promotions over the 20-week horizon.
+
+```{python}
+rng = np.random.default_rng(42)
+weeks = np.arange(180)
+promotion = (weeks % 5 == 0).astype(float).reshape(-1, 1)
+error = np.empty(len(weeks))
+error[0] = rng.normal(scale=0.6 / np.sqrt(1 - 0.65**2))
+for t in range(1, len(weeks)):
+    error[t] = 0.65 * error[t - 1] + rng.normal(scale=0.6)
+
+sales = 10 + 2 * promotion[:, 0] + error
+split = 160
+fit = ARIMA(sales[:split], exog=promotion[:split], order=(1, 0, 0)).fit()
+future_promotion = promotion[split:]
+horizon = len(future_promotion)
+scheduled = fit.forecast(steps=horizon, exog=future_promotion)
+cancelled = fit.forecast(steps=horizon, exog=np.zeros_like(future_promotion))
+coefficient = fit.params[fit.param_names.index("x1")]
+print(f"Estimated promotion effect: {coefficient:.2f}")
+
+fig = go.Figure()
+fig.add_scatter(x=weeks[-45:], y=sales[-45:], mode="lines", name="Observed")
+fig.add_scatter(x=weeks[split:], y=scheduled, mode="lines+markers",
+                name="Scheduled promotions", line=dict(dash="dash"))
+fig.add_scatter(x=weeks[split:], y=cancelled, mode="lines",
+                name="No promotions", line=dict(color="#a6d189", dash="dot"))
+fig.add_vline(x=split - 1, line_dash="dot", line_color="#a5adce")
+fig.update_layout(xaxis_title="Week", yaxis_title="Sales")
+show_plot(fig, load_plotly=True)
+```
+
+The two forecasts share the same predicted error component. They differ
+on promotion weeks by the estimated regression coefficient. With
+observational data, a difference between fitted scenarios is a model
+prediction. Interpreting it as a causal effect requires additional
+assumptions about how promotions were assigned.
+
+## References
+
+- [Statsmodels ARIMA model](https://www.statsmodels.org/stable/generated/statsmodels.tsa.arima.model.ARIMA.html)
+
+## Related Topics
+
+- [[time-series-analysis]]
+- [[linear-regression]]
+- [[arima-processes]]
+- [[sarima-processes]]
+- [[rolling-origin-forecast-evaluation]]
+- [[multi-step-forecasts-and-prediction-intervals]]

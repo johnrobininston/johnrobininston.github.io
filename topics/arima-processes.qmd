@@ -1,12 +1,55 @@
 ---
+id: arima-processes
+aliases: []
+tags: [time-series]
 title: ARIMA Processes
 author: John Robin Inston
 date: 2026-09-25
 number-sections: true
 title-block-banner: false
+code-fold: true
+jupyter: website
 ---
 
-### ARIMA(p,d,q) Processes
+```{python}
+import numpy as np
+from statsmodels.tsa.arima.model import ARIMA
+from statsmodels.tsa.arima_process import ArmaProcess
+import plotly.graph_objects as go
+from IPython.display import HTML, display
+
+frappe = go.layout.Template(layout=go.Layout(
+    paper_bgcolor="#303446",
+    plot_bgcolor="#303446",
+    font=dict(color="#c6d0f5"),
+    colorway=["#8caaee", "#ef9f76"],
+    xaxis=dict(gridcolor="#414559", zerolinecolor="#626880"),
+    yaxis=dict(gridcolor="#414559", zerolinecolor="#626880"),
+))
+
+
+def show_plot(fig, load_plotly=False):
+    fig.update_layout(
+        template=frappe, height=340, autosize=True, hovermode="x unified",
+        margin=dict(l=48, r=24, t=52, b=48),
+        legend=dict(orientation="h", x=0, y=1.02, yanchor="bottom"),
+    )
+    display(HTML(fig.to_html(
+        full_html=False,
+        include_plotlyjs="cdn" if load_plotly else False,
+        default_width="92%", config=dict(responsive=True),
+    )))
+```
+
+## Introduction
+
+ARIMA models forecast series whose level changes over time. They extend
+ARMA by fitting the short-run dynamics to differences of the series.
+This is useful when changes are more stable than the levels themselves,
+as in some economic and demand series.
+
+## Definition and Properties
+
 Many series are non-stationary (trending, no fixed mean level) yet become
 stationary after **differencing**. Denote the differencing operator
 $\nabla = 1-B$ and its $d$-fold application
@@ -26,24 +69,70 @@ $d$ is the **order of integration**, often written $X_t \sim I(d)$.
 
 :::
 
+:::{.intuition}
+
+A shock to a random walk changes its level permanently. Looking at
+changes between consecutive observations reveals the shock directly.
+ARIMA allows those changes to have ARMA structure, then adds predicted
+changes back to the latest observed level to forecast the original series.
+
+:::
+
 **Example.** A quadratic trend plus stationary noise, $X_t = bt^2 + S_t$, is
 non-stationary, but $\nabla^2 X_t = 2b + (S_t - 2S_{t-1}+S_{t-2})$ is
-stationary — this is the general mechanism: polynomial trends of degree $d$ are
-eliminated by $d$-th order differencing.
+stationary - this is the general mechanism: polynomial trends of degree $d$ are
+reduced to a constant by $d$-th order differencing.
 
-In practice, the order $d$ is chosen empirically (by inspecting the series/ACF
-for trend, and confirmed by [[unit-root-tests]] such as the Augmented
-Dickey-Fuller or KPSS test) before an $ARMA(p,q)$ model is fit to
-$\nabla^d X_t$.
+Inspect the series and its [[autocovariance-and-autocorrelation-function|ACF]]
+and use [[unit-root-tests]] to help choose the smallest plausible $d$.
+A series that is stationary after detrending can instead be modeled with
+an explicit deterministic trend.
 
 Related generalizations:
-- [[sarima-processes|SARIMA(p,d,q)(P,D,Q)_s]] — adds seasonal differencing/ARMA
+- [[sarima-processes|SARIMA(p,d,q)(P,D,Q)_s]] - adds seasonal differencing/ARMA
   structure.
-- [[long-memory-processes-arfima|ARFIMA(p,d,q)]] — allows *fractional*
+- [[long-memory-processes-arfima|ARFIMA(p,d,q)]] - allows *fractional*
   $d \in (-0.5, 0.5)$, capturing long-range dependence without full unit-root
   non-stationarity.
-- [[cointegration]] — the multivariate analogue, where individual $I(1)$ series
+- [[cointegration]] - the multivariate analogue, where individual $I(1)$ series
   combine into a stationary linear combination.
 
-### References
+## Python Application
+
+Simulate a level whose first differences follow an AR(1) with
+coefficient $0.6$. Fit an ARIMA(1,1,0) to the first 180 observations and
+forecast the final 20 from a single forecast origin. The shaded
+band is the model's pointwise 95% prediction interval.
+
+```{python}
+rng = np.random.default_rng(42)
+changes = ArmaProcess([1, -0.6], [1]).generate_sample(
+    200, burnin=100, distrvs=rng.normal
+)
+series = np.cumsum(changes)
+split = 180
+fit = ARIMA(series[:split], order=(1, 1, 0)).fit()
+forecast = fit.get_forecast(steps=len(series) - split)
+interval = forecast.conf_int()
+time = np.arange(len(series))
+future = time[split:]
+
+fig = go.Figure()
+fig.add_scatter(x=future, y=interval[:, 0], mode="lines", line=dict(width=0),
+                showlegend=False, hoverinfo="skip")
+fig.add_scatter(x=future, y=interval[:, 1], mode="lines", line=dict(width=0),
+                fill="tonexty", fillcolor="rgba(140,170,238,0.25)",
+                name="95% prediction interval")
+fig.add_scatter(x=time[-60:], y=series[-60:], mode="lines", name="Observed")
+fig.add_scatter(x=future, y=forecast.predicted_mean, mode="lines",
+                name="Forecast", line=dict(dash="dash", color="#ef9f76"))
+fig.add_vline(x=split - 1, line_dash="dot", line_color="#a5adce")
+fig.update_layout(xaxis_title="Time step", yaxis_title="Level")
+show_plot(fig, load_plotly=True)
+```
+
+## Related Topics
+
 - [[time-series-analysis]]
+- [[sarima-processes]]
+- [[unit-root-tests]]

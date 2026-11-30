@@ -34,20 +34,20 @@ from pathlib import Path
 Python is a general purpose [programming language]{.accent}. It natively stores
 data in [variables]{.accent} of different types:
 
-- [Strings]{.accent} (`str`) — text data.
-- [Integers]{.accent} (`int`) — whole numbers.
-- [Floating point numbers]{.accent} (`float`) — decimal numbers.
-- [Booleans]{.accent} (`bool`) — true/false values.
-- [Lists]{.accent} (`list`) — ordered collections of data.
-- [Dictionaries]{.accent} (`dict`) — key-value pairs.
-- [Tuples]{.accent} (`tuple`) — ordered, immutable collections of data.
-- [Sets]{.accent} (`set`) — unordered collections of unique data.
+- [Strings]{.accent} (`str`) - text data.
+- [Integers]{.accent} (`int`) - whole numbers.
+- [Floating point numbers]{.accent} (`float`) - decimal numbers.
+- [Booleans]{.accent} (`bool`) - true/false values.
+- [Lists]{.accent} (`list`) - ordered collections of data.
+- [Dictionaries]{.accent} (`dict`) - key-value pairs.
+- [Tuples]{.accent} (`tuple`) - ordered, immutable collections of data.
+- [Sets]{.accent} (`set`) - unordered collections of unique data.
 
 [Packages]{.accent} such as `pandas` and `numpy` provide additional data types
 optimised for data analysis:
 
-- Pandas [DataFrames]{.accent} (`.DataFrame`) — tabular data.
-- NumPy [arrays]{.accent} (`.array`) — numerical data.
+- Pandas [DataFrames]{.accent} (`.DataFrame`) - tabular data.
+- NumPy [arrays]{.accent} (`.array`) - numerical data.
 
 ### Built-in Data Types
 
@@ -72,8 +72,8 @@ for item in item_list:
 
 Built-in data types have limitations for data analysis:
 
-- [Scalability]{.accent} — inefficient memory usage at scale.
-- [Functionality]{.accent} — no support for vector operations or tabular
+- [Scalability]{.accent} - inefficient memory usage at scale.
+- [Functionality]{.accent} - no support for vector operations or tabular
   manipulation.
 
 For example, adding a scalar to a list raises a `TypeError`:
@@ -89,9 +89,9 @@ my_list + 2
 NumPy [arrays]{.accent} are $n$-dimensional arrays of homogeneous data. They
 support:
 
-- [Vectorized operations]{.accent} — element-wise arithmetic without explicit
+- [Vectorized operations]{.accent} - element-wise arithmetic without explicit
   loops.
-- [Efficient memory usage]{.accent} — stored as contiguous blocks of typed
+- [Efficient memory usage]{.accent} - stored as contiguous blocks of typed
   data.
 
 Make sure you are familiar with the basics of NumPy arrays: construction
@@ -145,11 +145,11 @@ print(data)
 We primarily use [tabular data]{.accent} stored in the following
 formats:
 
-- [Text files]{.accent} (`.txt`) — simplest format but with loading challenges.
-- [Comma Separated Values]{.accent} (`.csv`) — most common format.
-- [Tab Separated Values]{.accent} (`.tsv`) — similar to CSV but uses tabs as
+- [Text files]{.accent} (`.txt`) - simplest format but with loading challenges.
+- [Comma Separated Values]{.accent} (`.csv`) - most common format.
+- [Tab Separated Values]{.accent} (`.tsv`) - similar to CSV but uses tabs as
   delimiters.
-- [Excel files]{.accent} (`.xlsx`) — spreadsheets with complex formulas and
+- [Excel files]{.accent} (`.xlsx`) - spreadsheets with complex formulas and
   formatting.
 
 ![Example of a CSV file](../assets/images/csv-example.png)
@@ -246,7 +246,7 @@ four basketball teams (adapted from
 
 ```{python}
 #| echo: true
-#| tbl-cap: "Basketball Data — Wide Format"
+#| tbl-cap: "Basketball Data - Wide Format"
 
 basketball_data = pd.DataFrame({
     "team": ["A", "B", "C", "D"],
@@ -258,7 +258,7 @@ basketball_data.set_index("team")
 ```
 
 Each observation (team) occupies its own row, and each measurement type is in a
-separate column — this is the [wide format]{.accent}.
+separate column - this is the [wide format]{.accent}.
 
 ## Long Data Structure
 
@@ -267,7 +267,7 @@ row, with a column identifying which variable was measured.
 
 ```{python}
 #| echo: false
-#| tbl-cap: "Basketball Data — Long Format"
+#| tbl-cap: "Basketball Data - Long Format"
 
 basketball_data_long = basketball_data.melt(
     id_vars=["team"], var_name="statistic", value_name="value")
@@ -277,7 +277,7 @@ basketball_data_long.sort_values(by="team").iloc[0:6, :].set_index("team")
 - Each measurement has its own row (`value`).
 - A column identifies which variable was measured (`statistic`).
 
-## Wide vs Long — Which Is Better?
+## Wide vs Long - Which Is Better?
 
 Neither format is universally better; the appropriate choice depends on
 context:
@@ -290,13 +290,13 @@ context:
 It is therefore important to be able to [convert between the two
 formats]{.accent}.
 
-## `pd.melt` — Wide → Long
+## `pd.melt` - Wide → Long
 
 `pd.melt` converts a wide DataFrame to a long DataFrame. Its key arguments are:
 
-- `id_vars` — columns that identify the subject (kept as-is).
-- `var_name` — name for the column that will hold the former column names.
-- `value_name` — name for the column that will hold the values.
+- `id_vars` - columns that identify the subject (kept as-is).
+- `var_name` - name for the column that will hold the former column names.
+- `value_name` - name for the column that will hold the values.
 
 ```{python}
 #| echo: true
@@ -309,14 +309,14 @@ basketball_data_long = basketball_data.melt(
 print(basketball_data_long)
 ```
 
-## `pd.pivot` — Long → Wide
+## `pd.pivot` - Long → Wide
 
 `pd.pivot` converts a long DataFrame back to a wide DataFrame. Its key
 arguments are:
 
-- `index` — column to use as row identifiers.
-- `columns` — column whose values become the new column names.
-- `values` — column whose values fill the cells.
+- `index` - column to use as row identifiers.
+- `columns` - column whose values become the new column names.
+- `values` - column whose values fill the cells.
 
 ```{python}
 #| echo: true
@@ -332,7 +332,7 @@ print(basketball_data_wide)
 ## The Lack of a Standard Format
 
 Most data is stored in a layout that made [intuitive sense to the
-creator]{.accent} — idiosyncratic and unprincipled, with few widely used
+creator]{.accent} - idiosyncratic and unprincipled, with few widely used
 conventions and lots of variability in practice.
 
 This creates two interdependent choices for data scientists:
@@ -349,7 +349,7 @@ by providing a principled set of rules for structuring datasets.
 
 ## Tidy Data Principles
 
-> "Tidying your data means storing it in a consistent form that matches the semantics of the dataset with the way it is stored. In brief, when your data is tidy, each column is a variable, and each row is an observation." — Wickham and Grolemund, *R for Data Science*, 2017.
+> "Tidying your data means storing it in a consistent form that matches the semantics of the dataset with the way it is stored. In brief, when your data is tidy, each column is a variable, and each row is an observation." - Wickham and Grolemund, *R for Data Science*, 2017.
 
 A dataset has both:
 
@@ -370,7 +370,7 @@ For data to be tidy, it must satisfy three rules:
 
 ![Tidy Data](../assets/images/tidy-data.png)
 
-## Example 1 — GDP Growth Data
+## Example 1 - GDP Growth Data
 
 Consider World Bank data on annual GDP growth:
 
@@ -393,7 +393,7 @@ To assess whether this is tidy, we compare semantics with structure:
 | **Variables:** | GDP growth and year | **Columns:** | Values of year |
 | **Observational units:** | Countries | **Tables:** | Just one |
 
-❌ Rules 1 and 2 are violated — column names are values (years), not variables.
+❌ Rules 1 and 2 are violated - column names are values (years), not variables.
 This dataset is **not tidy**.
 
 ## Making the GDP Data Tidy

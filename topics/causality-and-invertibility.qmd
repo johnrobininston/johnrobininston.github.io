@@ -1,22 +1,40 @@
 ---
+id: causality-and-invertibility
+aliases: []
+tags: [time-series]
 title: Causality and Invertibility
 author: John Robin Inston
 date: 2026-09-25
 number-sections: true
 title-block-banner: false
+code-fold: true
+jupyter: website
 ---
 
-### Causality and Invertibility
+```{python}
+import numpy as np
+from numpy.polynomial import Polynomial
+```
+
+## Introduction
+
+The roots of an ARMA model help determine whether the process can be
+generated from past shocks and whether those shocks can be recovered from
+observations. These checks matter when choosing a parameterization and
+interpreting fitted residuals.
+
+## Definition and Properties
+
 :::{.definition data-title="Causality"}
 
-An $ARMA(p,q)$ process $\phi(B)X_t = \theta(B)Z_t$ is **causal** (a causal
+An [[arma-processes|ARMA]] process $\phi(B)X_t = \theta(B)Z_t$ is **causal** (a causal
 function of $\{Z_t\}$) if there exist coefficients $\{\psi_j\}$ with
 $\sum_{j=0}^\infty |\psi_j| < \infty$ such that
 $$
 X_t = \sum_{j=0}^\infty \psi_j Z_{t-j} = \psi(B)Z_t.
 $$
 Causality means $X_t$ depends only on present and past shocks, never future
-ones — required for the process to be interpretable as being *generated* over
+ones - required for the process to be interpretable as being *generated* over
 time and hence for real-time forecasting.
 
 :::
@@ -28,9 +46,18 @@ $\sum_{j=0}^\infty|\pi_j|<\infty$ such that
 $$
 Z_t = \sum_{j=0}^\infty \pi_j X_{t-j} = \pi(B)X_t.
 $$
-Invertibility means the driving noise can be recovered from (an infinite
-history of) the observed series — required for consistent one-step-ahead
-prediction and residual-based estimation.
+Invertibility lets us recover the model's innovations from the history
+of the observed series.
+
+:::
+
+:::{.intuition}
+
+Causality runs from shocks to observations. Invertibility runs from
+observations back to shocks. For an MA(1), recovering a shock means
+subtracting the previous shock's contribution. If the absolute MA
+coefficient is less than one, errors in the starting shock shrink as
+that subtraction is repeated.
 
 :::
 
@@ -50,11 +77,31 @@ Consequences:
 - $AR(p)$ processes are always invertible but only causal (stationary) when
   $\phi(z)$'s roots lie outside the unit circle (see
   [[autoregressive-processes]]).
-- Any non-invertible $MA$ model has an observationally equivalent invertible
-  representation with the same ACF (obtained by flipping roots inside the unit
-  circle to their reciprocals), which is why estimation routines always return
-  the invertible solution.
+- For an MA model with no roots on the unit circle, reflecting roots inside
+  the circle to their reciprocal conjugates and rescaling the innovation
+  variance gives an invertible model with the same autocovariances.
 
-### References
+## Python Application
+
+Check one AR polynomial and two MA polynomials for an ARMA(1,1). NumPy's
+Polynomial takes coefficients in ascending powers. The AR coefficient
+is $0.7$ in both cases, while the MA coefficient changes from $0.5$ to $2$.
+
+```{python}
+ar_roots = Polynomial([1, -0.7]).roots()
+print("Causal:", np.all(np.abs(ar_roots) > 1))
+
+for theta in (0.5, 2.0):
+    ma_roots = Polynomial([1, theta]).roots()
+    print(f"MA coefficient {theta}: invertible =", np.all(np.abs(ma_roots) > 1))
+```
+
+Both examples are causal. Only the first is invertible, even though the
+two MA components have the same lag-1 autocorrelation.
+
+## Related Topics
+
 - [[arma-processes]]
 - [[time-series-analysis]]
+- [[moving-average-processes]]
+- [[autoregressive-processes]]

@@ -1,43 +1,188 @@
 ---
-title: Moving Average Processes
-author: John Robin Inston
+id: moving-average-processes
+aliases:
+  - "MA processes"
+tags:
+  - time-series
+author: "John Robin Inston"
+code-fold: true
 date: 2026-09-25
+jupyter: website
 number-sections: true
+title: "Moving Average Processes"
 title-block-banner: false
 ---
 
-### Moving Average Processes
+```{python}
+import numpy as np
+import plotly.graph_objects as go
+from IPython.display import HTML, display
+from statsmodels.tsa.arima.model import ARIMA
+
+frappe = go.layout.Template(layout=go.Layout(
+    paper_bgcolor="#303446",
+    plot_bgcolor="#303446",
+    font=dict(color="#c6d0f5"),
+    colorway=["#8caaee", "#ef9f76"],
+    xaxis=dict(gridcolor="#414559", zerolinecolor="#626880"),
+    yaxis=dict(gridcolor="#414559", zerolinecolor="#626880"),
+))
+
+
+def show_plot(fig, load_plotly=False):
+    fig.update_layout(
+        template=frappe, height=340, autosize=True, hovermode="x unified",
+        margin=dict(l=48, r=24, t=52, b=48),
+        legend=dict(orientation="h", x=0, y=1.02, yanchor="bottom"),
+    )
+    display(HTML(fig.to_html(
+        full_html=False,
+        include_plotlyjs="cdn" if load_plotly else False,
+        default_width="92%", config=dict(responsive=True),
+    )))
+```
+
+## Introduction
+
+Moving average models describe how unexpected events affect a time series
+over the next few observations. They are useful when forecast errors tend
+to be correlated over short periods, as can happen in demand forecasting.
+This note defines the model, explains how to recognize that short-lived
+dependence, and fits an MA(1) model to simulated data.
+
+## Definition and Properties
+
 :::{.definition data-title="MA(q) Process"}
 
 A time series $\{X_t\}$ is a **moving average process of order $q$**, $MA(q)$,
-if
+if, for coefficients $\theta_1,\ldots,\theta_q$,
+
 $$
-X_t = Z_t + \theta_1 Z_{t-1} + \dots + \theta_q Z_{t-q}, \qquad Z_t \sim [[white-noise|WN]](0,\sigma_Z^2).
+X_t = Z_t + \theta_1 Z_{t-1} + \dots + \theta_q Z_{t-q}.
 $$
+
+The innovations $Z_t$ are
+[[time-series-fundamentals#white-noise|white noise]] with variance
+$\sigma_Z^2$.
 Using the backshift operator $B^kX_t = X_{t-k}$, this is $X_t = \theta(B)Z_t$
 with $\theta(B) = 1+\theta_1B+\dots+\theta_qB^q$.
 
 :::
 
-Every $MA(q)$ process is [[stationary-processes|stationary]] (regardless of the
-$\theta_i$) with ACF
+:::{.intuition}
+
+A moving average process models shocks whose effects last for a fixed number
+of time steps. Each observation combines a new shock with weighted effects
+from recent shocks. In an MA(1) process with weight $0.7$, a shock of one unit
+raises the current observation by one unit and the next by $0.7$ units. Its
+effect then ends. The weights apply to shocks, which are typically unobserved,
+so a moving average model differs from a rolling average of measured values.
+
+Two consecutive observations can be correlated because they share a shock.
+In an MA(1), observations two or more steps apart share none. More generally,
+an MA process with $q$ lagged shocks has zero autocorrelation beyond lag $q$
+because the underlying shocks are uncorrelated.
+
+:::
+
+Every $MA(q)$ process is
+[[time-series-fundamentals#stationary-processes|weakly stationary]]. Its
+[[autocovariance-and-autocorrelation-function|autocorrelation function]] (ACF)
+at positive lag $k$ is
+
 $$
-\rho_X(k) = \frac{\theta_k + \theta_1\theta_{k+1}+\dots+\theta_{q-k}\theta_q}{1+\theta_1^2+\dots+\theta_q^2}, \quad k=1,\dots,q, \qquad \rho_X(k) = 0,\ k>q.
+\rho_X(k) =
+\frac{\sum_{j=0}^{q-k}\theta_j\theta_{j+k}}{\sum_{j=0}^q\theta_j^2},
+\quad 1 \le k \le q, \qquad \rho_X(k) = 0 \quad (k>q),
 $$
-This sharp cutoff in the ACF at lag $q$ is the key diagnostic used to identify
-the order of an MA model from data.
+
+where $\theta_0=1$. The cutoff after lag $q$ helps identify the order of an MA
+model from data. Sample autocorrelations may fluctuate around zero after the
+cutoff.
 
 An $MA(q)$ model is always [[causality-and-invertibility|causal]] by
-construction, and is **invertible** iff the roots of $\theta(z)$ lie outside
-the unit circle, in which case $Z_t$ can be recovered as a convergent
-autoregressive-type series in past $X_t$'s (an $MA(\infty)$ process becomes an
-$AR(\infty)$ process).
+construction. It is **invertible** if and only if the roots of $\theta(z)$
+lie outside the unit circle. In that case, $Z_t$ can be recovered as a
+convergent series in current and past observations of $X_t$.
 
 An $MA(\infty)$ representation $X_t = \sum_{j=0}^\infty \psi_j Z_{t-j}$ (with
 $\sum\psi_j^2<\infty$) is the generic form guaranteed for any purely
 non-deterministic stationary process by **Wold's Decomposition Theorem**.
 
-### References
+## Python Application
+
+### Simulate an MA(1) process
+
+Generate 2,000 observations from $X_t = Z_t + 0.7Z_{t-1}$ using
+independent standard normal innovations. Show the first 100 observations
+so individual changes are easy to see.
+
+```{python}
+theta = 0.7
+rng = np.random.default_rng(42)
+innovations = rng.standard_normal(2001)
+series = innovations[1:] + theta * innovations[:-1]
+window = slice(0, 100)
+time = np.arange(1, len(series) + 1)
+
+process_fig = go.Figure(go.Scatter(
+    x=time[window], y=series[window], mode="lines", name="Simulated"
+))
+process_fig.update_layout(title="Simulated MA(1) process",
+                          xaxis_title="Time step", yaxis_title="Value")
+show_plot(process_fig, load_plotly=True)
+```
+
+### Fit and overlay the model
+
+Fit an MA(1) with zero mean to all 2,000 observations using
+[[maximum-likelihood-estimation|maximum likelihood]].
+Overlay the fitted model's one-step-ahead predictions on the same window.
+Each prediction uses observations available before that time step.
+The gap is the prediction error, which includes the new innovation.
+
+```{python}
+fit = ARIMA(series, order=(0, 0, 1), trend="n").fit()
+estimate = fit.maparams[0]
+fitted_fig = go.Figure(process_fig)
+fitted_fig.add_scatter(
+    x=time[window], y=fit.fittedvalues[window], mode="lines",
+    line=dict(dash="dash"), name="One-step prediction"
+)
+fitted_fig.update_layout(
+    title=f"Simulated series and MA(1) fit (estimated θ = {estimate:.3f})"
+)
+show_plot(fitted_fig)
+```
+
+### Compare the sample and theoretical ACF
+
+The generating model has $\rho_X(1)=0.7/(1+0.7^2)\approx 0.47$ and zero
+autocorrelation at higher lags. The sample ACF uses all 2,000 observations.
+Its small nonzero values after lag 1 reflect sampling variability.
+
+```{python}
+centered = series - series.mean()
+lags = np.arange(1, 13)
+sum_squares = centered @ centered
+sample_acf = [(centered[lag:] @ centered[:-lag]) / sum_squares for lag in lags]
+theoretical_acf = np.zeros(len(lags))
+theoretical_acf[0] = theta / (1 + theta**2)
+
+acf_fig = go.Figure()
+acf_fig.add_bar(x=lags, y=sample_acf, name="Sample ACF")
+acf_fig.add_scatter(
+    x=lags, y=theoretical_acf, mode="markers",
+    marker=dict(symbol="diamond", size=9), name="Theoretical ACF"
+)
+acf_fig.update_layout(title="Autocorrelation of the simulated series",
+                      xaxis_title="Lag", yaxis_title="Autocorrelation")
+acf_fig.update_xaxes(tickmode="linear", dtick=1)
+show_plot(acf_fig)
+```
+
+## Related Topics
+
 - [[time-series-analysis]]
 - [[autoregressive-processes]]
 - [[arma-processes]]

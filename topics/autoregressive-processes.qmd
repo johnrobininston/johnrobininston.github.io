@@ -1,48 +1,202 @@
 ---
+id: autoregressive-processes
+aliases: []
+tags: [time-series]
 title: Autoregressive Processes
 author: John Robin Inston
 date: 2026-09-25
 number-sections: true
 title-block-banner: false
+code-fold: true
+jupyter: website
 ---
 
-### Autoregressive Processes
+```{python}
+import numpy as np
+import plotly.graph_objects as go
+from IPython.display import HTML, display
+from statsmodels.tsa.arima.model import ARIMA
+
+frappe = go.layout.Template(layout=go.Layout(
+    paper_bgcolor="#303446",
+    plot_bgcolor="#303446",
+    font=dict(color="#c6d0f5"),
+    colorway=["#8caaee", "#ef9f76"],
+    xaxis=dict(gridcolor="#414559", zerolinecolor="#626880"),
+    yaxis=dict(gridcolor="#414559", zerolinecolor="#626880"),
+))
+
+
+def show_plot(fig, load_plotly=False):
+    fig.update_layout(
+        template=frappe, height=340, autosize=True, hovermode="x unified",
+        margin=dict(l=48, r=24, t=52, b=48),
+        legend=dict(orientation="h", x=0, y=1.02, yanchor="bottom"),
+    )
+    display(HTML(fig.to_html(
+        full_html=False,
+        include_plotlyjs="cdn" if load_plotly else False,
+        default_width="92%", config=dict(responsive=True),
+    )))
+```
+
+## Introduction
+
+Autoregressive models describe how past values of a time series help
+predict its next value. They are used to forecast quantities such as demand
+and to model persistence in economic data. This note introduces the model,
+explains when its behavior is stable over time, and fits an AR(1) model to
+simulated data.
+
+## Definition and Properties
+
 :::{.definition data-title="AR(p) Process"}
 
 A time series $\{X_t\}$ is an **autoregressive process of order $p$**, $AR(p)$,
-if
+if it satisfies the recursion
+
 $$
-X_t = \phi_1 X_{t-1} + \dots + \phi_p X_{t-p} + Z_t, \qquad Z_t \sim [[white-noise|WN]](0,\sigma_Z^2).
+X_t = \phi_1 X_{t-1} + \cdots + \phi_p X_{t-p} + Z_t.
 $$
-With the backshift operator, $\phi(B)X_t = Z_t$ where
-$\phi(B) = 1-\phi_1B-\dots-\phi_pB^p$.
+
+The coefficients $\phi_1,\ldots,\phi_p$ weight the past $p$ observations.
+The innovations $Z_t$ are
+[[time-series-fundamentals#white-noise|white noise]] with variance
+$\sigma_Z^2$. Define the backshift operator $B$ by $B^j X_t = X_{t-j}$.
+Then $\phi(B) X_t = Z_t$, where $\phi(z) = 1-\sum_{j=1}^p \phi_j z^j$.
 
 :::
+
+:::{.intuition}
+
+An autoregressive process uses past observations to predict the next one.
+In an AR(1) process with coefficient $0.7$, the prediction is $70\%$ of
+the previous observation. A new shock pushes the actual observation away
+from that prediction. Because each observation feeds into the next one,
+a one-unit shock adds $1$ now, $0.7$ one step later, and $0.49$ two steps
+later. Its influence fades gradually. In a
+[[moving-average-processes|finite moving average process]], the influence
+of a shock ends after a fixed number of steps.
+
+:::
+
+### Stationarity and causality
 
 :::{.theorem data-title="Stationarity and Causality"}
 
-An $AR(p)$ process has a (unique) stationary and
-[[causality-and-invertibility|causal]] solution iff the roots of $\phi(z)$ lie
-strictly outside the unit circle, i.e. $\phi(z)\neq 0$ for $|z|\leq 1$. In that
-case $X_t = \psi(B)Z_t$ for an absolutely summable $\psi(B) = \phi(B)^{-1}$ —
-an $AR$ process is an infinite-order $MA$ process (contrast with
-[[moving-average-processes]], where finite $MA(q)$ is a limit of $AR(\infty)$).
+An $AR(p)$ process has a unique
+[[time-series-fundamentals#stationary-processes|weakly stationary]] and
+[[causality-and-invertibility|causal]] solution if and only if every root of
+$\phi(z)$ lies outside the unit circle.
 
 :::
 
-All (causal, stationary) $AR(p)$ models are automatically **invertible**.
-Unlike $MA(q)$, the ACF of an $AR(p)$ process decays (exponentially, possibly
-with oscillation) rather than cutting off, which is why the
-[[partial-autocorrelation-function|PACF]] — which does cut off at lag $p$ — is
-used instead to identify the order.
+In that case, $1/\phi(z)$ has a power series with absolutely summable
+coefficients. Those coefficients give the weights in an infinite moving
+average of current and past innovations. The model is **invertible** because
+$Z_t=\phi(B)X_t$ recovers the innovation from current and past observations.
+For an $AR(1)$, the root condition reduces to $|\phi_1|<1$.
 
-### Yule-Walker Equations
-The ACF of an $AR(p)$ satisfies the recursion
-$$
-\rho_X(k) - \phi_1\rho_X(k-1) - \dots - \phi_p \rho_X(k-p) = 0, \qquad k \geq 1,
-$$
-see [[yule-walker-equations]] for the full system and sample-based estimation
-via the [[durbin-levinson-algorithm]].
+### Autocorrelation and the Yule-Walker equations
 
-### References
+Let $\rho_X(k)$ be the
+[[autocovariance-and-autocorrelation-function|autocorrelation function]] (ACF)
+at lag $k$. For a causal $AR(p)$, it satisfies
+
+$$
+\rho_X(k) = \sum_{j=1}^p \phi_j \rho_X(k-j), \qquad k \ge 1,
+$$
+
+using $\rho_X(0)=1$ and $\rho_X(-k)=\rho_X(k)$. For an $AR(1)$ this gives
+$\rho_X(k)=\phi_1^k$ for $k\ge 0$. A positive $\phi_1$ gives a gradual
+decay, and a negative $\phi_1$ gives alternating signs. For higher orders,
+the decay can combine several patterns.
+
+The [[partial-autocorrelation-function|partial autocorrelation function]]
+(PACF) cuts off after lag $p$. The cutoff helps identify the order of an
+AR model. See the [[yule-walker-equations|Yule-Walker equations]] for the
+full system and the [[durbin-levinson-algorithm|Durbin-Levinson algorithm]]
+for a recursive solution.
+
+## Python Application
+
+### Simulate an AR(1) process
+
+Generate 2,000 observations from $X_t = 0.7X_{t-1} + Z_t$ using
+independent standard normal innovations. Start the recursion with a draw
+from the stationary normal distribution, whose variance is $1/(1-0.7^2)$.
+The chart shows the first 100 observations.
+
+```{python}
+phi = 0.7
+rng = np.random.default_rng(42)
+innovations = rng.standard_normal(2000)
+series = np.empty_like(innovations)
+previous = rng.normal(scale=1 / np.sqrt(1 - phi**2))
+for index, shock in enumerate(innovations):
+    previous = phi * previous + shock
+    series[index] = previous
+window = slice(0, 100)
+time = np.arange(1, len(series) + 1)
+
+process_fig = go.Figure(go.Scatter(
+    x=time[window], y=series[window], mode="lines", name="Simulated"
+))
+process_fig.update_layout(title="Simulated AR(1) process",
+                          xaxis_title="Time step", yaxis_title="Value")
+show_plot(process_fig, load_plotly=True)
+```
+
+### Fit and overlay the model
+
+Fit an AR(1) with zero mean to all 2,000 observations using
+[[maximum-likelihood-estimation|maximum likelihood]].
+Overlay the fitted model's one-step-ahead predictions on the same window.
+Each prediction multiplies the previous observation by the estimated
+coefficient. The overlay starts at the second observation so each
+prediction has an observed predecessor.
+
+```{python}
+fit = ARIMA(series, order=(1, 0, 0), trend="n").fit()
+estimate = fit.arparams[0]
+fitted_fig = go.Figure(process_fig)
+fitted_fig.add_scatter(
+    x=time[1:window.stop], y=fit.fittedvalues[1:window.stop], mode="lines",
+    line=dict(dash="dash"), name="One-step prediction"
+)
+fitted_fig.update_layout(
+    title=f"Simulated series and AR(1) fit (estimated φ = {estimate:.3f})"
+)
+show_plot(fitted_fig)
+```
+
+### Compare the sample and theoretical ACF
+
+The generating model has $\rho_X(k)=0.7^k$, so the theoretical ACF
+starts at $0.7$ at lag 1 and decays gradually. The sample ACF uses all
+2,000 observations and fluctuates around the theoretical curve.
+
+```{python}
+centered = series - series.mean()
+lags = np.arange(1, 13)
+sum_squares = centered @ centered
+sample_acf = [(centered[lag:] @ centered[:-lag]) / sum_squares for lag in lags]
+theoretical_acf = phi**lags
+
+acf_fig = go.Figure()
+acf_fig.add_bar(x=lags, y=sample_acf, name="Sample ACF")
+acf_fig.add_scatter(
+    x=lags, y=theoretical_acf, mode="lines+markers",
+    marker=dict(symbol="diamond", size=9), name="Theoretical ACF"
+)
+acf_fig.update_layout(title="Autocorrelation of the simulated series",
+                      xaxis_title="Lag", yaxis_title="Autocorrelation")
+acf_fig.update_xaxes(tickmode="linear", dtick=1)
+show_plot(acf_fig)
+```
+
+## Related Topics
+
 - [[time-series-analysis]]
+- [[moving-average-processes]]
+- [[arma-processes]]

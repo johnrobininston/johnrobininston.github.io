@@ -1,16 +1,71 @@
 ---
+id: durbin-levinson-algorithm
+aliases: []
+tags: [time-series]
 title: Durbin-Levinson Algorithm
 author: John Robin Inston
 date: 2026-09-25
 number-sections: true
 title-block-banner: false
+code-fold: true
+jupyter: website
 ---
 
-### Durbin-Levinson Algorithm
+```{python}
+import numpy as np
+from statsmodels.tsa.arima_process import ArmaProcess
+from statsmodels.tsa.stattools import acovf, levinson_durbin
+import plotly.graph_objects as go
+from IPython.display import HTML, display
+
+frappe = go.layout.Template(layout=go.Layout(
+    paper_bgcolor="#303446",
+    plot_bgcolor="#303446",
+    font=dict(color="#c6d0f5"),
+    colorway=["#8caaee", "#ef9f76"],
+    xaxis=dict(gridcolor="#414559", zerolinecolor="#626880"),
+    yaxis=dict(gridcolor="#414559", zerolinecolor="#626880"),
+))
+
+
+def show_plot(fig, load_plotly=False):
+    fig.update_layout(
+        template=frappe, height=340, autosize=True, hovermode="x unified",
+        margin=dict(l=48, r=24, t=52, b=48),
+        legend=dict(orientation="h", x=0, y=1.02, yanchor="bottom"),
+    )
+    display(HTML(fig.to_html(
+        full_html=False,
+        include_plotlyjs="cdn" if load_plotly else False,
+        default_width="92%", config=dict(responsive=True),
+    )))
+```
+
+## Introduction
+
+The Durbin-Levinson algorithm builds linear predictors one lag at a
+time. It avoids solving an entirely new system at each order and is
+useful for estimating a partial autocorrelation plot from a series.
+
+## Definition and Properties
+
+:::{.definition data-title="Durbin-Levinson Algorithm"}
+
 The **Durbin-Levinson algorithm** recursively solves the sample
 [[yule-walker-equations]] for increasing orders $h=1,2,\dots$, avoiding a fresh
 $h\times h$ linear solve at each order and directly producing the sample
 [[partial-autocorrelation-function|PACF]] as a by-product.
+
+:::
+
+:::{.intuition}
+
+When a lag is added, its partial autocorrelation measures the
+predictive information left after accounting for the intervening lags.
+The recursion uses this new coefficient to update the previous
+coefficients instead of rebuilding the predictor from scratch.
+
+:::
 
 :::{.theorem data-title="Recursion"}
 
@@ -32,9 +87,30 @@ predictor of $X_{t+h}$ from $X_{t+h-1},\dots,X_t$ fit as an $AR(h)$ (see
 This is the standard algorithm used to fit AR models of increasing order and to
 compute PACF plots in practice, and is closely related to the
 [[innovations-algorithm]], which solves the analogous recursive prediction
-problem for general (not necessarily AR) stationary processes, including
-non-invertible/non-causal ones.
+problem using past innovations as predictors.
 
-### References
+## Python Application
+
+Simulate an AR(2) and feed its sample autocovariances into the recursion.
+The estimated partial autocorrelations should fluctuate around zero
+after lag 2.
+
+```{python}
+rng = np.random.default_rng(42)
+process = ArmaProcess([1, -0.6, 0.25], [1])
+series = process.generate_sample(2000, burnin=200, distrvs=rng.normal)
+max_lag = 12
+gamma = acovf(series, adjusted=False, nlag=max_lag)
+_, _, pacf, _, _ = levinson_durbin(gamma, nlags=max_lag, isacov=True)
+
+fig = go.Figure(go.Bar(x=np.arange(1, max_lag + 1), y=pacf[1:]))
+fig.update_layout(xaxis_title="Lag", yaxis_title="Partial autocorrelation")
+fig.update_xaxes(dtick=1)
+show_plot(fig, load_plotly=True)
+```
+
+## Related Topics
+
 - [[yule-walker-equations]]
 - [[autoregressive-processes]]
+- [[partial-autocorrelation-function]]

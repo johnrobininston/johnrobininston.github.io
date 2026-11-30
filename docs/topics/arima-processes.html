@@ -28,10 +28,45 @@ ul.task-list li input[type="checkbox"] {
   margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
   vertical-align: middle;
 }
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
 </style>
 
 
-<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jquery@3.5.1/dist/jquery.min.js" integrity="sha384-ZvpUoO/+PpLXR1lu4jmpXWu80pZlYUAfxl5NsBMWOEPSjUn/6Z/hRTt8+pR6L4N2" crossorigin="anonymous"></script><script src="../site_libs/quarto-nav/quarto-nav.js"></script>
 <script src="../site_libs/quarto-nav/headroom.min.js"></script>
 <script src="../site_libs/clipboard/clipboard.min.js"></script>
 <script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
@@ -82,6 +117,9 @@ ul.task-list li input[type="checkbox"] {
     "search-label": "Search"
   }
 }</script>
+<script src="https://cdn.jsdelivr.net/npm/requirejs@2.3.6/require.min.js" integrity="sha384-c9c+LnTbwQ3aujuU7ULEPVvgLs+Fn6fJUvIGTsuu1ZcCf11fiEubah0ttpca4ntM sha384-6V1/AdqZRWk1KAlWbKBlGhN7VG4iE/yAZcO6NZPMF8od0vukrvr0tg4qY6NSrItx" crossorigin="anonymous"></script>
+
+<script type="application/javascript">define('jquery', [],function() {return window.jQuery;})</script>
 
   <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
   <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
@@ -358,8 +396,10 @@ window.Quarto = {
     <h2 id="toc-title">On this page</h2>
    
   <ul>
-  <li><a href="#arimapdq-processes" id="toc-arimapdq-processes" class="nav-link active" data-scroll-target="#arimapdq-processes"><span class="header-section-number">0.1</span> ARIMA(p,d,q) Processes</a></li>
-  <li><a href="#references" id="toc-references" class="nav-link" data-scroll-target="#references"><span class="header-section-number">0.2</span> References</a></li>
+  <li><a href="#introduction" id="toc-introduction" class="nav-link active" data-scroll-target="#introduction"><span class="header-section-number">1</span> Introduction</a></li>
+  <li><a href="#definition-and-properties" id="toc-definition-and-properties" class="nav-link" data-scroll-target="#definition-and-properties"><span class="header-section-number">2</span> Definition and Properties</a></li>
+  <li><a href="#python-application" id="toc-python-application" class="nav-link" data-scroll-target="#python-application"><span class="header-section-number">3</span> Python Application</a></li>
+  <li><a href="#related-topics" id="toc-related-topics" class="nav-link" data-scroll-target="#related-topics"><span class="header-section-number">4</span> Related Topics</a></li>
   </ul>
 </nav>
     </div>
@@ -398,8 +438,44 @@ window.Quarto = {
 </header>
 
 
-<section id="arimapdq-processes" class="level3" data-number="0.1">
-<h3 data-number="0.1" class="anchored" data-anchor-id="arimapdq-processes"><span class="header-section-number">0.1</span> ARIMA(p,d,q) Processes</h3>
+<div id="3c5f1ce2" class="cell" data-execution_count="1">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> statsmodels.tsa.arima.model <span class="im">import</span> ARIMA</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> statsmodels.tsa.arima_process <span class="im">import</span> ArmaProcess</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> plotly.graph_objects <span class="im">as</span> go</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> IPython.display <span class="im">import</span> HTML, display</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>frappe <span class="op">=</span> go.layout.Template(layout<span class="op">=</span>go.Layout(</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>    paper_bgcolor<span class="op">=</span><span class="st">"#303446"</span>,</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>    plot_bgcolor<span class="op">=</span><span class="st">"#303446"</span>,</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>    font<span class="op">=</span><span class="bu">dict</span>(color<span class="op">=</span><span class="st">"#c6d0f5"</span>),</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>    colorway<span class="op">=</span>[<span class="st">"#8caaee"</span>, <span class="st">"#ef9f76"</span>],</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>    xaxis<span class="op">=</span><span class="bu">dict</span>(gridcolor<span class="op">=</span><span class="st">"#414559"</span>, zerolinecolor<span class="op">=</span><span class="st">"#626880"</span>),</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>    yaxis<span class="op">=</span><span class="bu">dict</span>(gridcolor<span class="op">=</span><span class="st">"#414559"</span>, zerolinecolor<span class="op">=</span><span class="st">"#626880"</span>),</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>))</span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> show_plot(fig, load_plotly<span class="op">=</span><span class="va">False</span>):</span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>    fig.update_layout(</span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>        template<span class="op">=</span>frappe, height<span class="op">=</span><span class="dv">340</span>, autosize<span class="op">=</span><span class="va">True</span>, hovermode<span class="op">=</span><span class="st">"x unified"</span>,</span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>        margin<span class="op">=</span><span class="bu">dict</span>(l<span class="op">=</span><span class="dv">48</span>, r<span class="op">=</span><span class="dv">24</span>, t<span class="op">=</span><span class="dv">52</span>, b<span class="op">=</span><span class="dv">48</span>),</span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>        legend<span class="op">=</span><span class="bu">dict</span>(orientation<span class="op">=</span><span class="st">"h"</span>, x<span class="op">=</span><span class="dv">0</span>, y<span class="op">=</span><span class="fl">1.02</span>, yanchor<span class="op">=</span><span class="st">"bottom"</span>),</span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>    display(HTML(fig.to_html(</span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a>        full_html<span class="op">=</span><span class="va">False</span>,</span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a>        include_plotlyjs<span class="op">=</span><span class="st">"cdn"</span> <span class="cf">if</span> load_plotly <span class="cf">else</span> <span class="va">False</span>,</span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a>        default_width<span class="op">=</span><span class="st">"92%"</span>, config<span class="op">=</span><span class="bu">dict</span>(responsive<span class="op">=</span><span class="va">True</span>),</span>
+<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a>    )))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<section id="introduction" class="level2" data-number="1">
+<h2 data-number="1" class="anchored" data-anchor-id="introduction"><span class="header-section-number">1</span> Introduction</h2>
+<p>ARIMA models forecast series whose level changes over time. They extend ARMA by fitting the short-run dynamics to differences of the series. This is useful when changes are more stable than the levels themselves, as in some economic and demand series.</p>
+</section>
+<section id="definition-and-properties" class="level2" data-number="2">
+<h2 data-number="2" class="anchored" data-anchor-id="definition-and-properties"><span class="header-section-number">2</span> Definition and Properties</h2>
 <p>Many series are non-stationary (trending, no fixed mean level) yet become stationary after <strong>differencing</strong>. Denote the differencing operator <span class="math inline">\(\nabla = 1-B\)</span> and its <span class="math inline">\(d\)</span>-fold application <span class="math display">\[
 \nabla^d X_t = (1-B)^d X_t.
 \]</span></p>
@@ -408,14 +484,56 @@ window.Quarto = {
 \phi(B)(1-B)^d X_t = \theta(B)Z_t.
 \]</span> <span class="math inline">\(d\)</span> is the <strong>order of integration</strong>, often written <span class="math inline">\(X_t \sim I(d)\)</span>.</p>
 </div>
-<p><strong>Example.</strong> A quadratic trend plus stationary noise, <span class="math inline">\(X_t = bt^2 + S_t\)</span>, is non-stationary, but <span class="math inline">\(\nabla^2 X_t = 2b + (S_t - 2S_{t-1}+S_{t-2})\)</span> is stationary — this is the general mechanism: polynomial trends of degree <span class="math inline">\(d\)</span> are eliminated by <span class="math inline">\(d\)</span>-th order differencing.</p>
-<p>In practice, the order <span class="math inline">\(d\)</span> is chosen empirically (by inspecting the series/ACF for trend, and confirmed by <a href="../topics/unit-root-tests.html">Unit Root Tests</a> such as the Augmented Dickey-Fuller or KPSS test) before an <span class="math inline">\(ARMA(p,q)\)</span> model is fit to <span class="math inline">\(\nabla^d X_t\)</span>.</p>
-<p>Related generalizations: - <a href="../topics/sarima-processes.html">SARIMA(p,d,q)(P,D,Q)_s</a> — adds seasonal differencing/ARMA structure. - <a href="../topics/long-memory-processes-arfima.html">ARFIMA(p,d,q)</a> — allows <em>fractional</em> <span class="math inline">\(d \in (-0.5, 0.5)\)</span>, capturing long-range dependence without full unit-root non-stationarity. - <a href="../topics/cointegration.html">Cointegration</a> — the multivariate analogue, where individual <span class="math inline">\(I(1)\)</span> series combine into a stationary linear combination.</p>
+<div class="intuition">
+<p>A shock to a random walk changes its level permanently. Looking at changes between consecutive observations reveals the shock directly. ARIMA allows those changes to have ARMA structure, then adds predicted changes back to the latest observed level to forecast the original series.</p>
+</div>
+<p><strong>Example.</strong> A quadratic trend plus stationary noise, <span class="math inline">\(X_t = bt^2 + S_t\)</span>, is non-stationary, but <span class="math inline">\(\nabla^2 X_t = 2b + (S_t - 2S_{t-1}+S_{t-2})\)</span> is stationary - this is the general mechanism: polynomial trends of degree <span class="math inline">\(d\)</span> are reduced to a constant by <span class="math inline">\(d\)</span>-th order differencing.</p>
+<p>Inspect the series and its <a href="../topics/autocovariance-and-autocorrelation-function.html">ACF</a> and use <a href="../topics/unit-root-tests.html">Unit Root Tests</a> to help choose the smallest plausible <span class="math inline">\(d\)</span>. A series that is stationary after detrending can instead be modeled with an explicit deterministic trend.</p>
+<p>Related generalizations: - <a href="../topics/sarima-processes.html">SARIMA(p,d,q)(P,D,Q)_s</a> - adds seasonal differencing/ARMA structure. - <a href="../topics/long-memory-processes-arfima.html">ARFIMA(p,d,q)</a> - allows <em>fractional</em> <span class="math inline">\(d \in (-0.5, 0.5)\)</span>, capturing long-range dependence without full unit-root non-stationarity. - <a href="../topics/cointegration.html">Cointegration</a> - the multivariate analogue, where individual <span class="math inline">\(I(1)\)</span> series combine into a stationary linear combination.</p>
 </section>
-<section id="references" class="level3" data-number="0.2">
-<h3 data-number="0.2" class="anchored" data-anchor-id="references"><span class="header-section-number">0.2</span> References</h3>
+<section id="python-application" class="level2" data-number="3">
+<h2 data-number="3" class="anchored" data-anchor-id="python-application"><span class="header-section-number">3</span> Python Application</h2>
+<p>Simulate a level whose first differences follow an AR(1) with coefficient <span class="math inline">\(0.6\)</span>. Fit an ARIMA(1,1,0) to the first 180 observations and forecast the final 20 from a single forecast origin. The shaded band is the model’s pointwise 95% prediction interval.</p>
+<div id="cb6bb63e" class="cell" data-execution_count="2">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>rng <span class="op">=</span> np.random.default_rng(<span class="dv">42</span>)</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>changes <span class="op">=</span> ArmaProcess([<span class="dv">1</span>, <span class="op">-</span><span class="fl">0.6</span>], [<span class="dv">1</span>]).generate_sample(</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>    <span class="dv">200</span>, burnin<span class="op">=</span><span class="dv">100</span>, distrvs<span class="op">=</span>rng.normal</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>series <span class="op">=</span> np.cumsum(changes)</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>split <span class="op">=</span> <span class="dv">180</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>fit <span class="op">=</span> ARIMA(series[:split], order<span class="op">=</span>(<span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">0</span>)).fit()</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>forecast <span class="op">=</span> fit.get_forecast(steps<span class="op">=</span><span class="bu">len</span>(series) <span class="op">-</span> split)</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>interval <span class="op">=</span> forecast.conf_int()</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>time <span class="op">=</span> np.arange(<span class="bu">len</span>(series))</span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>future <span class="op">=</span> time[split:]</span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>fig <span class="op">=</span> go.Figure()</span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>fig.add_scatter(x<span class="op">=</span>future, y<span class="op">=</span>interval[:, <span class="dv">0</span>], mode<span class="op">=</span><span class="st">"lines"</span>, line<span class="op">=</span><span class="bu">dict</span>(width<span class="op">=</span><span class="dv">0</span>),</span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>                showlegend<span class="op">=</span><span class="va">False</span>, hoverinfo<span class="op">=</span><span class="st">"skip"</span>)</span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>fig.add_scatter(x<span class="op">=</span>future, y<span class="op">=</span>interval[:, <span class="dv">1</span>], mode<span class="op">=</span><span class="st">"lines"</span>, line<span class="op">=</span><span class="bu">dict</span>(width<span class="op">=</span><span class="dv">0</span>),</span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a>                fill<span class="op">=</span><span class="st">"tonexty"</span>, fillcolor<span class="op">=</span><span class="st">"rgba(140,170,238,0.25)"</span>,</span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a>                name<span class="op">=</span><span class="st">"95% prediction interval"</span>)</span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a>fig.add_scatter(x<span class="op">=</span>time[<span class="op">-</span><span class="dv">60</span>:], y<span class="op">=</span>series[<span class="op">-</span><span class="dv">60</span>:], mode<span class="op">=</span><span class="st">"lines"</span>, name<span class="op">=</span><span class="st">"Observed"</span>)</span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a>fig.add_scatter(x<span class="op">=</span>future, y<span class="op">=</span>forecast.predicted_mean, mode<span class="op">=</span><span class="st">"lines"</span>,</span>
+<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a>                name<span class="op">=</span><span class="st">"Forecast"</span>, line<span class="op">=</span><span class="bu">dict</span>(dash<span class="op">=</span><span class="st">"dash"</span>, color<span class="op">=</span><span class="st">"#ef9f76"</span>))</span>
+<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a>fig.add_vline(x<span class="op">=</span>split <span class="op">-</span> <span class="dv">1</span>, line_dash<span class="op">=</span><span class="st">"dot"</span>, line_color<span class="op">=</span><span class="st">"#a5adce"</span>)</span>
+<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a>fig.update_layout(xaxis_title<span class="op">=</span><span class="st">"Time step"</span>, yaxis_title<span class="op">=</span><span class="st">"Level"</span>)</span>
+<span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a>show_plot(fig, load_plotly<span class="op">=</span><span class="va">True</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-display">
+<div style="height:340px; width:92%;">                        <script>window.PlotlyConfig = {MathJaxConfig: 'local'};</script>
+        <script charset="utf-8" src="https://cdn.plot.ly/plotly-4.1.1.min.js" integrity="sha256-O24V1F27f8pb0glCkelh3cVHLNiHAJ5gCaVtq2aNch8=" crossorigin="anonymous"></script>                <div id="910f03ad-3c53-4b51-9527-213dc3a44fb3" class="plotly-graph-div" style="height:100%; width:100%;"></div>            <script>                window.PLOTLYENV=window.PLOTLYENV || {};                                if (document.getElementById("910f03ad-3c53-4b51-9527-213dc3a44fb3")) {                    Plotly.newPlot(                        "910f03ad-3c53-4b51-9527-213dc3a44fb3",                        [{"hoverinfo":"skip","line":{"width":0},"mode":"lines","showlegend":false,"x":{"dtype":"i2","bdata":"tAC1ALYAtwC4ALkAugC7ALwAvQC+AL8AwADBAMIAwwDEAMUAxgDHAA=="},"y":{"dtype":"f8","bdata":"K8c1ErEAKcCCnMmuPQMswDJqZKwoCS\u002fAYx\u002fEfir1MMABWReADk0ywMQ7DzDDizPAHH\u002fi6hizNMDJ+mcAncU1wFa1BZ3rxTbA8hWvpGm2N8BDmPAyLpk4wAIjsz8BcDnAcoGC2WI8OsASUD0Vlf86wEt0gBCmujvAoz8R9XhuPMA4nW2pzRs9wLAEQzBHwz3AUzIQ23BlPsBKMFd+wgI\u002fwA=="},"type":"scatter"},{"fill":"tonexty","fillcolor":"rgba(140,170,238,0.25)","line":{"width":0},"mode":"lines","name":"95% prediction interval","x":{"dtype":"i2","bdata":"tAC1ALYAtwC4ALkAugC7ALwAvQC+AL8AwADBAMIAwwDEAMUAxgDHAA=="},"y":{"dtype":"f8","bdata":"BZjGf2YoIcAfNuAb9UEawAWlIt+j9hLAzpUSblThCMAgivLBP2X6vyDFX8IzUtW\u002fkPViV\u002fCo6z\u002fgckfOvGr\u002fP3wHafOB2QdAZK3PHxJyD0BQtMjSa0oTQFIh4uGVqRZA3j3AaHrdGUCyYOd9tuscQJzlSa\u002fd2B9AggGkNVpUIUCwuMM5Lq8iQJ9yZF47\u002fiNAOgS+rZ5CJUBHTpW8S30mQA=="},"type":"scatter"},{"mode":"lines","name":"Observed","x":{"dtype":"i2","bdata":"jACNAI4AjwCQAJEAkgCTAJQAlQCWAJcAmACZAJoAmwCcAJ0AngCfAKAAoQCiAKMApAClAKYApwCoAKkAqgCrAKwArQCuAK8AsACxALIAswC0ALUAtgC3ALgAuQC6ALsAvAC9AL4AvwDAAMEAwgDDAMQAxQDGAMcA"},"y":{"dtype":"f8","bdata":"VdJKxydcMcA+02\u002fOvJ8ywAKO0ILdIzXAKOaaz+cdOMB31ynaCsY3wNeCbZrn2jjAkRnxl8yZOsB7iGmfr885wH7S5o64bjbA5BXJtamTNcAnbwH3f241wGHJe4jDADXA\u002fAAxJWAEM8CmNchg+s8ywAywiaVU7zLAlgn5zyQ7MsC9AEtIu18xwKlOJFRhPDHADlcIlG1JMcD4UFLmOrEywGhwcXIVxjPALipgJWSwNMDnVoxHigE1wPQMJ69kwDXAfVd4+jC6NcBto9YCN7M0wBukQZ2j7TPAdwKqRAsdM8C+xsJ4R5IywGXevKn\u002fPjLA7vQbzr\u002fFMsB48\u002fC4k8UywDOsHQxh3jLAOdOTw2jVMMDe92vQGBQswALAeE4c9CfAgXOOPDQBJ8D4\u002f3\u002fKA6kowCbGcaJvRSfAblOarI\u002fpJcCQJOu9ACMkwG7c+fR+jybAepolePEoJsBRgxyYvwIlwMjtx6PFiibAx62rKmhnKMA6UmdXXf4owMMsoIQTPinAtAHyFeX5KcCEbspwkp8qwCqM5qH9gyvAZKrtEu6+K8BI3zK+4\u002fAowGEzr8wxZCzArQgS33HvLsA57wcK6Q0wwGH3oKM\u002fHDDAE0QNyw+EMMB5KRoBEoQywG\u002fp2gRPYzPA"},"type":"scatter"},{"line":{"color":"#ef9f76","dash":"dash"},"mode":"lines","name":"Forecast","x":{"dtype":"i2","bdata":"tAC1ALYAtwC4ALkAugC7ALwAvQC+AL8AwADBAMIAwwDEAMUAxgDHAA=="},"y":{"dtype":"f8","bdata":"mC\u002f+yIsUJcDJ21weHJIkwFre+k09QiTAHXKGDFURJMCjgTZ8YvMjwNi6GP8L4SPAcGcnaNHVI8Cbg4Mz8c4jwGeUmF67yiPARSC1YCfII8Avaz4+k8YjwK6aOsebxSPA+3FSPwTFI8Dld8N1p8QjwOT6raRuxCPA4j4\u002f2kvEI8DgwIuMNsQjwGHLEIEpxCPANjAxhCHEI8AniQygHMQjwA=="},"type":"scatter"}],                        {"template":{"layout":{"colorway":["#8caaee","#ef9f76"],"font":{"color":"#c6d0f5"},"paper_bgcolor":"#303446","plot_bgcolor":"#303446","xaxis":{"gridcolor":"#414559","zerolinecolor":"#626880"},"yaxis":{"gridcolor":"#414559","zerolinecolor":"#626880"}}},"shapes":[{"line":{"color":"#a5adce","dash":"dot"},"type":"line","x0":179,"x1":179,"xref":"x","y0":0,"y1":1,"yref":"y domain"}],"xaxis":{"title":{"text":"Time step"}},"yaxis":{"title":{"text":"Level"}},"margin":{"l":48,"r":24,"t":52,"b":48},"legend":{"orientation":"h","x":0,"y":1.02,"yanchor":"bottom"},"height":340,"autosize":true,"hovermode":"x unified"},                        {"responsive": true}                    )                };            </script>        </div>
+</div>
+</div>
+</section>
+<section id="related-topics" class="level2" data-number="4">
+<h2 data-number="4" class="anchored" data-anchor-id="related-topics"><span class="header-section-number">4</span> Related Topics</h2>
 <ul>
 <li><a href="../topics/time-series-analysis.html">Time Series Analysis</a></li>
+<li><a href="../topics/sarima-processes.html">SARIMA Processes</a></li>
+<li><a href="../topics/unit-root-tests.html">Unit Root Tests</a></li>
 </ul>
 
 
@@ -425,8 +543,10 @@ Backlinks
 </div>
 <ul>
 <li><a href="../topics/arma-processes.html">ARMA Processes</a></li>
+<li><a href="../topics/dynamic-regression-with-arima-errors.html">Dynamic Regression with ARIMA Errors</a></li>
 <li><a href="../topics/innovations-algorithm.html">Innovations Algorithm</a></li>
 <li><a href="../topics/long-memory-processes-arfima.html">Long Memory Processes (ARFIMA)</a></li>
+<li><a href="../topics/multi-step-forecasts-and-prediction-intervals.html">Multi-Step Forecasts and Prediction Intervals</a></li>
 <li><a href="../topics/sarima-processes.html">SARIMA Processes</a></li>
 <li><a href="../topics/state-space-models-and-the-kalman-filter.html">State-Space Models and the Kalman Filter</a></li>
 <li><a href="../topics/time-series-analysis.html">Time Series Analysis</a></li>

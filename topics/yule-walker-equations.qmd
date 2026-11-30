@@ -1,30 +1,66 @@
 ---
+id: yule-walker-equations
+aliases: []
+tags: [time-series]
 title: Yule-Walker Equations
 author: John Robin Inston
 date: 2026-09-25
 number-sections: true
 title-block-banner: false
+code-fold: true
+jupyter: website
 ---
 
-### Yule-Walker Equations
-For a causal $AR(p)$ process $X_t = \phi_1X_{t-1}+\dots+\phi_pX_{t-p}+Z_t$,
-multiplying through by $X_{t-k}$ and taking expectations gives the
-**Yule-Walker equations** relating the AR coefficients to the ACF:
+```{python}
+import numpy as np
+from scipy.linalg import toeplitz
+from statsmodels.tsa.arima_process import ArmaProcess
+```
+
+## Introduction
+
+The Yule-Walker equations connect the autocorrelation of a stationary
+autoregression to its coefficients. They provide a direct way to
+estimate an AR model from sample autocovariances and underpin a common
+method for computing partial autocorrelations.
+
+## Definition and Properties
+
+:::{.definition data-title="Yule-Walker Equations"}
+
+For a causal [[autoregressive-processes|AR]] process of order $p$, take the
+covariance of the AR equation with $X_{t-k}$. This gives the **Yule-Walker
+equations** for the [[autocovariance-and-autocorrelation-function|ACF]]
+$\rho_X$:
 $$
-\rho_X(k) - \phi_1\rho_X(k-1) - \dots - \phi_p\rho_X(k-p) = 0, \qquad k \geq 1.
+\rho_X(k) = \sum_{j=1}^p \phi_j\rho_X(k-j), \qquad k \geq 1.
 $$
 
 In matrix form, using the first $p$ equations ($k=1,\dots,p$),
 $$
-\Gamma_p\, \vec\phi = \vec\gamma_p, \qquad \Gamma_p = [\gamma(i-j)]_{i,j=1}^p, \quad \vec\gamma_p = (\gamma(1),\dots,\gamma(p))^T,
+\Gamma_p\, \vec\phi = \vec\gamma_p,
+\qquad \Gamma_p = [\gamma(i-j)]_{i,j=1}^p,
+\quad \vec\gamma_p = (\gamma(1),\dots,\gamma(p))^T.
 $$
-which can be solved for $\vec\phi = (\phi_1,\dots,\phi_p)^T$ given the ACVF
-$\gamma$, and $\sigma_Z^2$ then follows from the $k=0$ equation.
+where $\gamma$ is the [[autocovariance-and-autocorrelation-function|ACVF]].
+Solve for $\vec\phi = (\phi_1,\dots,\phi_p)^T$. The lag-zero equation
+gives the innovation variance $\sigma_Z^2=\gamma(0)-\vec\phi^T\vec\gamma_p$.
+
+:::
+
+:::{.intuition}
+
+A lagged observation is correlated with the current value because it
+is correlated with the predictors in the AR equation. The current
+innovation is uncorrelated with past observations, so its contribution
+vanishes when taking the covariance with a past value.
+
+:::
 
 **Use in estimation.** Replacing the theoretical $\rho_X, \gamma_X$ by their
 sample counterparts $\hat\rho, \hat\gamma$ (see
 [[autocovariance-and-autocorrelation-function]]) yields the
-**method-of-moments** estimator $\hat\phi$ of the AR coefficients —
+**method-of-moments** estimator $\hat\phi$ of the AR coefficients -
 computationally cheap but generally less efficient than
 [[maximum-likelihood-estimation]].
 
@@ -40,6 +76,30 @@ $$
 \rho_X(1) = \frac{\phi_1}{1-\phi_2}, \qquad \rho_X(2) = \phi_1\rho_X(1) + \phi_2.
 $$
 
-### References
+## Python Application
+
+Generate an AR(2) with coefficients $0.6$ and $-0.25$. Estimate the
+autocovariance at lags 0, 1 and 2 by dividing the centered cross-products
+by the number of observations. Use these values to build the matrix and
+solve for the coefficients and innovation variance.
+
+```{python}
+rng = np.random.default_rng(42)
+process = ArmaProcess([1, -0.6, 0.25], [1])
+series = process.generate_sample(2000, burnin=200, distrvs=rng.normal)
+centered = series - series.mean()
+gamma = np.array([
+    centered[:len(series) - lag] @ centered[lag:] / len(series)
+    for lag in range(3)
+])
+estimated_phi = np.linalg.solve(toeplitz(gamma[:2]), gamma[1:])
+innovation_variance = gamma[0] - estimated_phi @ gamma[1:]
+print("Estimated AR coefficients:", estimated_phi.round(3))
+print(f"Estimated innovation variance: {innovation_variance:.3f}")
+```
+
+## Related Topics
+
 - [[autoregressive-processes]]
 - [[durbin-levinson-algorithm]]
+- [[partial-autocorrelation-function]]

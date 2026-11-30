@@ -28,10 +28,45 @@ ul.task-list li input[type="checkbox"] {
   margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
   vertical-align: middle;
 }
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
 </style>
 
 
-<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jquery@3.5.1/dist/jquery.min.js" integrity="sha384-ZvpUoO/+PpLXR1lu4jmpXWu80pZlYUAfxl5NsBMWOEPSjUn/6Z/hRTt8+pR6L4N2" crossorigin="anonymous"></script><script src="../site_libs/quarto-nav/quarto-nav.js"></script>
 <script src="../site_libs/quarto-nav/headroom.min.js"></script>
 <script src="../site_libs/clipboard/clipboard.min.js"></script>
 <script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
@@ -82,6 +117,9 @@ ul.task-list li input[type="checkbox"] {
     "search-label": "Search"
   }
 }</script>
+<script src="https://cdn.jsdelivr.net/npm/requirejs@2.3.6/require.min.js" integrity="sha384-c9c+LnTbwQ3aujuU7ULEPVvgLs+Fn6fJUvIGTsuu1ZcCf11fiEubah0ttpca4ntM sha384-6V1/AdqZRWk1KAlWbKBlGhN7VG4iE/yAZcO6NZPMF8od0vukrvr0tg4qY6NSrItx" crossorigin="anonymous"></script>
+
+<script type="application/javascript">define('jquery', [],function() {return window.jQuery;})</script>
 
   <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
   <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
@@ -358,8 +396,10 @@ window.Quarto = {
     <h2 id="toc-title">On this page</h2>
    
   <ul>
-  <li><a href="#sarimapdqpdq_s-processes" id="toc-sarimapdqpdq_s-processes" class="nav-link active" data-scroll-target="#sarimapdqpdq_s-processes"><span class="header-section-number">0.1</span> SARIMA(p,d,q)(P,D,Q)<span class="math inline">\(_s\)</span> Processes</a></li>
-  <li><a href="#references" id="toc-references" class="nav-link" data-scroll-target="#references"><span class="header-section-number">0.2</span> References</a></li>
+  <li><a href="#introduction" id="toc-introduction" class="nav-link active" data-scroll-target="#introduction"><span class="header-section-number">1</span> Introduction</a></li>
+  <li><a href="#definition-and-properties" id="toc-definition-and-properties" class="nav-link" data-scroll-target="#definition-and-properties"><span class="header-section-number">2</span> Definition and Properties</a></li>
+  <li><a href="#python-application" id="toc-python-application" class="nav-link" data-scroll-target="#python-application"><span class="header-section-number">3</span> Python Application</a></li>
+  <li><a href="#related-topics" id="toc-related-topics" class="nav-link" data-scroll-target="#related-topics"><span class="header-section-number">4</span> Related Topics</a></li>
   </ul>
 </nav>
     </div>
@@ -398,23 +438,96 @@ window.Quarto = {
 </header>
 
 
-<section id="sarimapdqpdq_s-processes" class="level3" data-number="0.1">
-<h3 data-number="0.1" class="anchored" data-anchor-id="sarimapdqpdq_s-processes"><span class="header-section-number">0.1</span> SARIMA(p,d,q)(P,D,Q)<span class="math inline">\(_s\)</span> Processes</h3>
+<div id="5fcd409e" class="cell" data-execution_count="1">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> statsmodels.tsa.statespace.sarimax <span class="im">import</span> SARIMAX</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> plotly.graph_objects <span class="im">as</span> go</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> IPython.display <span class="im">import</span> HTML, display</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>frappe <span class="op">=</span> go.layout.Template(layout<span class="op">=</span>go.Layout(</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>    paper_bgcolor<span class="op">=</span><span class="st">"#303446"</span>,</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>    plot_bgcolor<span class="op">=</span><span class="st">"#303446"</span>,</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>    font<span class="op">=</span><span class="bu">dict</span>(color<span class="op">=</span><span class="st">"#c6d0f5"</span>),</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>    colorway<span class="op">=</span>[<span class="st">"#8caaee"</span>, <span class="st">"#ef9f76"</span>],</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>    xaxis<span class="op">=</span><span class="bu">dict</span>(gridcolor<span class="op">=</span><span class="st">"#414559"</span>, zerolinecolor<span class="op">=</span><span class="st">"#626880"</span>),</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>    yaxis<span class="op">=</span><span class="bu">dict</span>(gridcolor<span class="op">=</span><span class="st">"#414559"</span>, zerolinecolor<span class="op">=</span><span class="st">"#626880"</span>),</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>))</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> show_plot(fig, load_plotly<span class="op">=</span><span class="va">False</span>):</span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>    fig.update_layout(</span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>        template<span class="op">=</span>frappe, height<span class="op">=</span><span class="dv">340</span>, autosize<span class="op">=</span><span class="va">True</span>, hovermode<span class="op">=</span><span class="st">"x unified"</span>,</span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>        margin<span class="op">=</span><span class="bu">dict</span>(l<span class="op">=</span><span class="dv">48</span>, r<span class="op">=</span><span class="dv">24</span>, t<span class="op">=</span><span class="dv">52</span>, b<span class="op">=</span><span class="dv">48</span>),</span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>        legend<span class="op">=</span><span class="bu">dict</span>(orientation<span class="op">=</span><span class="st">"h"</span>, x<span class="op">=</span><span class="dv">0</span>, y<span class="op">=</span><span class="fl">1.02</span>, yanchor<span class="op">=</span><span class="st">"bottom"</span>),</span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>    display(HTML(fig.to_html(</span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>        full_html<span class="op">=</span><span class="va">False</span>,</span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a>        include_plotlyjs<span class="op">=</span><span class="st">"cdn"</span> <span class="cf">if</span> load_plotly <span class="cf">else</span> <span class="va">False</span>,</span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a>        default_width<span class="op">=</span><span class="st">"92%"</span>, config<span class="op">=</span><span class="bu">dict</span>(responsive<span class="op">=</span><span class="va">True</span>),</span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a>    )))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<section id="introduction" class="level2" data-number="1">
+<h2 data-number="1" class="anchored" data-anchor-id="introduction"><span class="header-section-number">1</span> Introduction</h2>
+<p>Seasonal ARIMA extends ARIMA to series that repeat at regular intervals, such as monthly demand or quarterly production. The model accounts for ordinary lag effects and dependence between observations in the same position of successive seasons.</p>
+</section>
+<section id="definition-and-properties" class="level2" data-number="2">
+<h2 data-number="2" class="anchored" data-anchor-id="definition-and-properties"><span class="header-section-number">2</span> Definition and Properties</h2>
 <p>Many time series (e.g.&nbsp;monthly sales, quarterly GDP) exhibit both ordinary (short-lag) dependence and <strong>seasonal</strong> dependence at a fixed periodicity <span class="math inline">\(s\)</span> (e.g.&nbsp;<span class="math inline">\(s=12\)</span> for monthly data). The <strong>seasonal ARIMA</strong> model extends <a href="../topics/arima-processes.html">ARIMA(p,d,q)</a> by adding a seasonal ARMA polynomial acting on lag-<span class="math inline">\(s\)</span> multiples.</p>
 <div class="definition" data-title="SARIMA(p,d,q)(P,D,Q)$_s$">
 <p><span class="math display">\[
 \Phi(B^s)\phi(B)(1-B^s)^D(1-B)^d X_t = \Theta(B^s)\theta(B)Z_t,
 \]</span> where: - <span class="math inline">\(\phi(B), \theta(B)\)</span> are the ordinary AR/MA polynomials of orders <span class="math inline">\(p,q\)</span>, - <span class="math inline">\(\Phi(B^s), \Theta(B^s)\)</span> are the seasonal AR/MA polynomials of orders <span class="math inline">\(P,Q\)</span> in <span class="math inline">\(B^s\)</span>, - <span class="math inline">\((1-B)^d\)</span> is ordinary differencing, <span class="math inline">\((1-B^s)^D\)</span> is <strong>seasonal differencing</strong> of order <span class="math inline">\(D\)</span> at period <span class="math inline">\(s\)</span>.</p>
 </div>
-<p>Seasonal differencing <span class="math inline">\((1-B^s)X_t = X_t - X_{t-s}\)</span> removes deterministic (or slowly evolving) seasonal patterns, analogous to how ordinary differencing removes trend.</p>
-<p>Model identification proceeds as for <span class="math inline">\(ARMA\)</span>, but examining the ACF/PACF at the <em>seasonal</em> lags <span class="math inline">\(s, 2s, 3s,\dots\)</span> in addition to the low lags, since seasonal AR/MA orders manifest there.</p>
-<p>An alternative to differencing out seasonality is explicit decomposition into trend + seasonal + remainder components — see <a href="../topics/time-series-decomposition.html">Time Series Decomposition</a> — which is often preferred for interpretability or when the seasonal pattern is closer to deterministic than stochastic.</p>
+<div class="intuition">
+<p>For monthly data, a one-step difference compares this month with last month. A seasonal difference compares this month with the same month last year. The latter can remove a repeated calendar pattern while leaving the shorter-run movements available for modeling.</p>
+</div>
+<p>Seasonal differencing <span class="math inline">\((1-B^s)X_t = X_t - X_{t-s}\)</span> cancels an exactly repeating seasonal component and can also remove seasonal unit roots.</p>
+<p>Model identification proceeds as for <a href="../topics/arma-processes.html">ARMA</a>, using the <a href="../topics/autocovariance-and-autocorrelation-function.html">ACF</a> and <a href="../topics/partial-autocorrelation-function.html">PACF</a> at the <em>seasonal</em> lags <span class="math inline">\(s, 2s, 3s,\dots\)</span> in addition to the low lags, since seasonal AR/MA orders manifest there.</p>
+<p>An alternative to differencing out seasonality is explicit decomposition into trend + seasonal + remainder components - see <a href="../topics/time-series-decomposition.html">Time Series Decomposition</a> - which is often preferred for interpretability or when the seasonal pattern is closer to deterministic than stochastic.</p>
 </section>
-<section id="references" class="level3" data-number="0.2">
-<h3 data-number="0.2" class="anchored" data-anchor-id="references"><span class="header-section-number">0.2</span> References</h3>
+<section id="python-application" class="level2" data-number="3">
+<h2 data-number="3" class="anchored" data-anchor-id="python-application"><span class="header-section-number">3</span> Python Application</h2>
+<p>Simulate a monthly series whose change from the same month a year ago follows an AR(1). Fit a SARIMA(1,0,0)(0,1,0) with period 12 and compare a 12-month forecast with observations held out at the end.</p>
+<div id="10dfcfcf" class="cell" data-execution_count="2">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>rng <span class="op">=</span> np.random.default_rng(<span class="dv">42</span>)</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>period <span class="op">=</span> <span class="dv">12</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>series <span class="op">=</span> np.zeros(<span class="dv">180</span>)</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>seasonal_change <span class="op">=</span> <span class="fl">0.0</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> step <span class="kw">in</span> <span class="bu">range</span>(period, <span class="bu">len</span>(series)):</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>    seasonal_change <span class="op">=</span> <span class="fl">0.5</span> <span class="op">*</span> seasonal_change <span class="op">+</span> rng.normal()</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>    series[step] <span class="op">=</span> series[step <span class="op">-</span> period] <span class="op">+</span> seasonal_change</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>split <span class="op">=</span> <span class="bu">len</span>(series) <span class="op">-</span> period</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>fit <span class="op">=</span> SARIMAX(series[:split], order<span class="op">=</span>(<span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">0</span>),</span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>              seasonal_order<span class="op">=</span>(<span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">0</span>, period)).fit(disp<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>forecast <span class="op">=</span> fit.forecast(period)</span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>time <span class="op">=</span> np.arange(<span class="bu">len</span>(series))</span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>fig <span class="op">=</span> go.Figure()</span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>fig.add_scatter(x<span class="op">=</span>time[<span class="op">-</span><span class="dv">48</span>:], y<span class="op">=</span>series[<span class="op">-</span><span class="dv">48</span>:], mode<span class="op">=</span><span class="st">"lines"</span>, name<span class="op">=</span><span class="st">"Observed"</span>)</span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>fig.add_scatter(x<span class="op">=</span>time[split:], y<span class="op">=</span>forecast, mode<span class="op">=</span><span class="st">"lines"</span>,</span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a>                name<span class="op">=</span><span class="st">"Forecast"</span>, line<span class="op">=</span><span class="bu">dict</span>(dash<span class="op">=</span><span class="st">"dash"</span>))</span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a>fig.add_vline(x<span class="op">=</span>split <span class="op">-</span> <span class="dv">1</span>, line_dash<span class="op">=</span><span class="st">"dot"</span>, line_color<span class="op">=</span><span class="st">"#a5adce"</span>)</span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a>fig.update_layout(xaxis_title<span class="op">=</span><span class="st">"Month"</span>, yaxis_title<span class="op">=</span><span class="st">"Value"</span>)</span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a>show_plot(fig, load_plotly<span class="op">=</span><span class="va">True</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-display">
+<div style="height:340px; width:92%;">                        <script>window.PlotlyConfig = {MathJaxConfig: 'local'};</script>
+        <script charset="utf-8" src="https://cdn.plot.ly/plotly-4.1.1.min.js" integrity="sha256-O24V1F27f8pb0glCkelh3cVHLNiHAJ5gCaVtq2aNch8=" crossorigin="anonymous"></script>                <div id="97916037-4419-41bb-803a-8f51c77b7635" class="plotly-graph-div" style="height:100%; width:100%;"></div>            <script>                window.PLOTLYENV=window.PLOTLYENV || {};                                if (document.getElementById("97916037-4419-41bb-803a-8f51c77b7635")) {                    Plotly.newPlot(                        "97916037-4419-41bb-803a-8f51c77b7635",                        [{"mode":"lines","name":"Observed","x":{"dtype":"i2","bdata":"hACFAIYAhwCIAIkAigCLAIwAjQCOAI8AkACRAJIAkwCUAJUAlgCXAJgAmQCaAJsAnACdAJ4AnwCgAKEAogCjAKQApQCmAKcAqACpAKoAqwCsAK0ArgCvALAAsQCyALMA"},"y":{"dtype":"f8","bdata":"5OkstM93FcDl3fmPzncWwMeifjUPhOa\u002fg\u002fn80wXcCkAw\u002fYrW3Q7bPySV5H2fRss\u002f2ulSHMj1EECjipf\u002fdyDtv4BsehFnbfy\u002f9kTsS0+GDMBofaH\u002fufwAwEkAiKJHRwjAL6IZvzW3FsBsGTLuD\u002fsXwKgCxUJ76ALA7fzPWMQw+D8Uur\u002fKKN7Hv1nqXh8a5Oc\u002fzzAsRpYDGkArvddJRxUJQFDH6ALUIuU\u002fBgZu\u002fS2xCsCQYRbQS5AQwG5jkYrwNA7AnbWDmhNzG8AepslFUgIcwC8lDJxQ1QvANz56G4IG6j8ff+oUdffgPxoMZz0SMfQ\u002fH8ouwAVpGkDUZyfusTEBQCq7JrKrHfi\u002fHG1\u002faHSgE8BmB95KTesTwHd4FZU5awPATtH\u002fLT87GMD0YFbLFHgWwGz5btKhSQrAxuGtA1+a0b8BmRFGoFTvv2B0cfXN48u\u002fu3l50uH2H0A2+4zSWi0AQIk3\u002f0seb+e\u002f0L8syEmwFcCKKhS0STkRwDBnd6SpSfu\u002f"},"type":"scatter"},{"line":{"dash":"dash"},"mode":"lines","name":"Forecast","x":{"dtype":"i2","bdata":"qACpAKoAqwCsAK0ArgCvALAAsQCyALMA"},"y":{"dtype":"f8","bdata":"x43LY\u002fNaGMDJl76L6zsawElZOXX7ywnAknsJ6sCy7j8r0QVQrqXjP3qUWYbl9fQ\u002fkrTZ4z+FGkBD4OFyFFIBQEfcEwWE+Pe\u002fp8bwUSCbE8CQdEfJPugTwAB3\u002fdC3ZwPA"},"type":"scatter"}],                        {"template":{"layout":{"colorway":["#8caaee","#ef9f76"],"font":{"color":"#c6d0f5"},"paper_bgcolor":"#303446","plot_bgcolor":"#303446","xaxis":{"gridcolor":"#414559","zerolinecolor":"#626880"},"yaxis":{"gridcolor":"#414559","zerolinecolor":"#626880"}}},"shapes":[{"line":{"color":"#a5adce","dash":"dot"},"type":"line","x0":167,"x1":167,"xref":"x","y0":0,"y1":1,"yref":"y domain"}],"xaxis":{"title":{"text":"Month"}},"yaxis":{"title":{"text":"Value"}},"margin":{"l":48,"r":24,"t":52,"b":48},"legend":{"orientation":"h","x":0,"y":1.02,"yanchor":"bottom"},"height":340,"autosize":true,"hovermode":"x unified"},                        {"responsive": true}                    )                };            </script>        </div>
+</div>
+</div>
+</section>
+<section id="related-topics" class="level2" data-number="4">
+<h2 data-number="4" class="anchored" data-anchor-id="related-topics"><span class="header-section-number">4</span> Related Topics</h2>
 <ul>
 <li><a href="../topics/time-series-analysis.html">Time Series Analysis</a></li>
 <li><a href="../topics/arima-processes.html">ARIMA Processes</a></li>
+<li><a href="../topics/time-series-decomposition.html">Time Series Decomposition</a></li>
+<li><a href="../topics/ljung-box-test.html">Ljung-Box Test</a></li>
 </ul>
 
 
@@ -425,6 +538,7 @@ Backlinks
 <ul>
 <li><a href="../topics/arima-processes.html">ARIMA Processes</a></li>
 <li><a href="../topics/arma-processes.html">ARMA Processes</a></li>
+<li><a href="../topics/dynamic-regression-with-arima-errors.html">Dynamic Regression with ARIMA Errors</a></li>
 <li><a href="../topics/ljung-box-test.html">Ljung-Box Test</a></li>
 <li><a href="../topics/time-series-analysis.html">Time Series Analysis</a></li>
 <li><a href="../topics/time-series-decomposition.html">Time Series Decomposition</a></li>

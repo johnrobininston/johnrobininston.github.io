@@ -6,8 +6,10 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
+<meta name="author" content="John Robin Inston">
+<meta name="dcterms.date" content="2026-11-29">
 
-<title>tasks – John Robin Inston</title>
+<title>Dynamic Regression with ARIMA Errors – John Robin Inston</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -26,33 +28,68 @@ ul.task-list li input[type="checkbox"] {
   margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
   vertical-align: middle;
 }
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
 </style>
 
 
-<script src="site_libs/quarto-nav/quarto-nav.js"></script>
-<script src="site_libs/quarto-nav/headroom.min.js"></script>
-<script src="site_libs/clipboard/clipboard.min.js"></script>
-<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
-<script src="site_libs/quarto-search/fuse.min.js"></script>
-<script src="site_libs/quarto-search/quarto-search.js"></script>
-<meta name="quarto:offset" content="./">
-<link href="./assets/images/favicon-new.png" rel="icon" type="image/png">
-<script src="site_libs/quarto-html/quarto.js" type="module"></script>
-<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
-<script src="site_libs/quarto-html/popper.min.js"></script>
-<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
-<script src="site_libs/quarto-html/anchor.min.js"></script>
-<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="site_libs/quarto-html/quarto-syntax-highlighting-bf27225e3a48a9273f3daa8f8e829971.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
-<link href="site_libs/quarto-html/quarto-syntax-highlighting-dark-b626d73c4c936ccc3cb08be7d45d1df6.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
-<link href="site_libs/quarto-html/quarto-syntax-highlighting-bf27225e3a48a9273f3daa8f8e829971.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
-<script src="site_libs/bootstrap/bootstrap.min.js"></script>
-<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-6bb6a8b93194b333879a3de7868b373d.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="site_libs/bootstrap/bootstrap-dark-ee11b70de0d49a4e904b960b2d2484f3.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="site_libs/bootstrap/bootstrap-6bb6a8b93194b333879a3de7868b373d.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
-<script src="site_libs/quarto-contrib/quarto-graph-0.1.0/graph.js"></script>
-<link href="site_libs/quarto-contrib/quarto-graph-0.1.0/graph.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/jquery@3.5.1/dist/jquery.min.js" integrity="sha384-ZvpUoO/+PpLXR1lu4jmpXWu80pZlYUAfxl5NsBMWOEPSjUn/6Z/hRTt8+pR6L4N2" crossorigin="anonymous"></script><script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<link href="../assets/images/favicon-new.png" rel="icon" type="image/png">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-bf27225e3a48a9273f3daa8f8e829971.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-dark-b626d73c4c936ccc3cb08be7d45d1df6.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-bf27225e3a48a9273f3daa8f8e829971.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-6bb6a8b93194b333879a3de7868b373d.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-dark-ee11b70de0d49a4e904b960b2d2484f3.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../site_libs/bootstrap/bootstrap-6bb6a8b93194b333879a3de7868b373d.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script src="../site_libs/quarto-contrib/quarto-graph-0.1.0/graph.js"></script>
+<link href="../site_libs/quarto-contrib/quarto-graph-0.1.0/graph.css" rel="stylesheet">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -80,12 +117,44 @@ ul.task-list li input[type="checkbox"] {
     "search-label": "Search"
   }
 }</script>
+<script src="https://cdn.jsdelivr.net/npm/requirejs@2.3.6/require.min.js" integrity="sha384-c9c+LnTbwQ3aujuU7ULEPVvgLs+Fn6fJUvIGTsuu1ZcCf11fiEubah0ttpca4ntM sha384-6V1/AdqZRWk1KAlWbKBlGhN7VG4iE/yAZcO6NZPMF8od0vukrvr0tg4qY6NSrItx" crossorigin="anonymous"></script>
 
+<script type="application/javascript">define('jquery', [],function() {return window.jQuery;})</script>
 
-<link rel="stylesheet" href="styles.css">
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="../styles.css">
 </head>
 
-<body class="nav-fixed fullcontent quarto-light"><script id="quarto-html-before-body" type="application/javascript">
+<body class="nav-fixed quarto-light"><script id="quarto-html-before-body" type="application/javascript">
     const toggleBodyColorMode = (bsSheetEl) => {
       const mode = bsSheetEl.getAttribute("data-mode");
       const bodyEl = window.document.querySelector("body");
@@ -254,7 +323,7 @@ ul.task-list li input[type="checkbox"] {
     <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
       <div class="navbar-container container-fluid">
       <div class="navbar-brand-container mx-auto">
-    <a class="navbar-brand" href="./index.html">
+    <a class="navbar-brand" href="../index.html">
     <span class="navbar-title">John Robin Inston</span>
     </a>
   </div>
@@ -265,27 +334,27 @@ ul.task-list li input[type="checkbox"] {
           <div class="collapse navbar-collapse" id="navbarCollapse">
             <ul class="navbar-nav navbar-nav-scroll me-auto">
   <li class="nav-item">
-    <a class="nav-link" href="./about.html"> 
+    <a class="nav-link" href="../about.html"> 
 <span class="menu-text">About</span></a>
   </li>  
   <li class="nav-item">
-    <a class="nav-link" href="./blog.html"> 
+    <a class="nav-link" href="../blog.html"> 
 <span class="menu-text">Blog</span></a>
   </li>  
   <li class="nav-item">
-    <a class="nav-link" href="./projects.html"> 
+    <a class="nav-link" href="../projects.html"> 
 <span class="menu-text">Projects</span></a>
   </li>  
   <li class="nav-item">
-    <a class="nav-link" href="./teaching.html"> 
+    <a class="nav-link" href="../teaching.html"> 
 <span class="menu-text">Teaching</span></a>
   </li>  
   <li class="nav-item">
-    <a class="nav-link" href="./topics/topics.html"> 
+    <a class="nav-link" href="../topics/topics.html"> 
 <span class="menu-text">Topics</span></a>
   </li>  
   <li class="nav-item">
-    <a class="nav-link" href="./contact.html"> 
+    <a class="nav-link" href="../contact.html"> 
 <span class="menu-text">Contact</span></a>
   </li>  
 </ul>
@@ -322,53 +391,182 @@ ul.task-list li input[type="checkbox"] {
 <div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
 <!-- sidebar -->
 <!-- margin-sidebar -->
-    
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#introduction" id="toc-introduction" class="nav-link active" data-scroll-target="#introduction"><span class="header-section-number">1</span> Introduction</a></li>
+  <li><a href="#definition-and-properties" id="toc-definition-and-properties" class="nav-link" data-scroll-target="#definition-and-properties"><span class="header-section-number">2</span> Definition and Properties</a>
+  <ul class="collapse">
+  <li><a href="#estimation-and-forecasting" id="toc-estimation-and-forecasting" class="nav-link" data-scroll-target="#estimation-and-forecasting"><span class="header-section-number">2.1</span> Estimation and forecasting</a></li>
+  </ul></li>
+  <li><a href="#python-application" id="toc-python-application" class="nav-link" data-scroll-target="#python-application"><span class="header-section-number">3</span> Python Application</a></li>
+  <li><a href="#references" id="toc-references" class="nav-link" data-scroll-target="#references"><span class="header-section-number">4</span> References</a></li>
+  <li><a href="#related-topics" id="toc-related-topics" class="nav-link" data-scroll-target="#related-topics"><span class="header-section-number">5</span> Related Topics</a></li>
+  </ul>
+</nav>
+    </div>
 <!-- main -->
-<main class="content" id="quarto-document-content"><header id="title-block-header" class="quarto-title-block"></header>
+<main class="content" id="quarto-document-content">
+
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Dynamic Regression with ARIMA Errors</h1>
+</div>
 
 
 
+<div class="quarto-title-meta">
+
+    <div>
+    <div class="quarto-title-meta-heading">Author</div>
+    <div class="quarto-title-meta-contents">
+             <p>John Robin Inston </p>
+          </div>
+  </div>
+    
+    <div>
+    <div class="quarto-title-meta-heading">Published</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date">November 29, 2026</p>
+    </div>
+  </div>
+  
+    
+  </div>
+  
 
 
-<section id="tasks" class="level1">
-<h1>Tasks</h1>
-<p>Format: <code>- [ID] Title | status: todo/in progress/blocked | owner: claude/codex/me</code></p>
-<p>Add details on an indented line under the task (2 spaces).</p>
-<section id="in-progress" class="level2">
-<h2 class="anchored" data-anchor-id="in-progress">In progress</h2>
+</header>
+
+
+<div id="6ff023c6" class="cell" data-execution_count="1">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> statsmodels.tsa.arima.model <span class="im">import</span> ARIMA</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> plotly.graph_objects <span class="im">as</span> go</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> IPython.display <span class="im">import</span> HTML, display</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>frappe <span class="op">=</span> go.layout.Template(layout<span class="op">=</span>go.Layout(</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>    paper_bgcolor<span class="op">=</span><span class="st">"#303446"</span>,</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>    plot_bgcolor<span class="op">=</span><span class="st">"#303446"</span>,</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>    font<span class="op">=</span><span class="bu">dict</span>(color<span class="op">=</span><span class="st">"#c6d0f5"</span>),</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>    colorway<span class="op">=</span>[<span class="st">"#8caaee"</span>, <span class="st">"#ef9f76"</span>],</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>    xaxis<span class="op">=</span><span class="bu">dict</span>(gridcolor<span class="op">=</span><span class="st">"#414559"</span>, zerolinecolor<span class="op">=</span><span class="st">"#626880"</span>),</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>    yaxis<span class="op">=</span><span class="bu">dict</span>(gridcolor<span class="op">=</span><span class="st">"#414559"</span>, zerolinecolor<span class="op">=</span><span class="st">"#626880"</span>),</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>))</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> show_plot(fig, load_plotly<span class="op">=</span><span class="va">False</span>):</span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>    fig.update_layout(</span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>        template<span class="op">=</span>frappe, height<span class="op">=</span><span class="dv">340</span>, autosize<span class="op">=</span><span class="va">True</span>, hovermode<span class="op">=</span><span class="st">"x unified"</span>,</span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>        margin<span class="op">=</span><span class="bu">dict</span>(l<span class="op">=</span><span class="dv">48</span>, r<span class="op">=</span><span class="dv">24</span>, t<span class="op">=</span><span class="dv">52</span>, b<span class="op">=</span><span class="dv">48</span>),</span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>        legend<span class="op">=</span><span class="bu">dict</span>(orientation<span class="op">=</span><span class="st">"h"</span>, x<span class="op">=</span><span class="dv">0</span>, y<span class="op">=</span><span class="fl">1.02</span>, yanchor<span class="op">=</span><span class="st">"bottom"</span>),</span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>    display(HTML(fig.to_html(</span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>        full_html<span class="op">=</span><span class="va">False</span>,</span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a>        include_plotlyjs<span class="op">=</span><span class="st">"cdn"</span> <span class="cf">if</span> load_plotly <span class="cf">else</span> <span class="va">False</span>,</span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a>        default_width<span class="op">=</span><span class="st">"92%"</span>, config<span class="op">=</span><span class="bu">dict</span>(responsive<span class="op">=</span><span class="va">True</span>),</span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a>    )))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<section id="introduction" class="level2" data-number="1">
+<h2 data-number="1" class="anchored" data-anchor-id="introduction"><span class="header-section-number">1</span> Introduction</h2>
+<p>Some time series respond to predictors such as holidays, prices, or weather, and still show serial dependence after accounting for those predictors. Regression with ARIMA errors combines a regression for the predictor effects with a time-series model for the remaining variation. It is useful when both affect the forecast.</p>
+</section>
+<section id="definition-and-properties" class="level2" data-number="2">
+<h2 data-number="2" class="anchored" data-anchor-id="definition-and-properties"><span class="header-section-number">2</span> Definition and Properties</h2>
+<div class="definition" data-title="Regression with ARIMA Errors">
+<p>In <strong>regression with ARIMA errors</strong>, write</p>
+<p><span class="math display">\[
+Y_t=\beta_0+\boldsymbol\beta^\top\mathbf x_t+u_t,
+\qquad
+\phi(B)(1-B)^d u_t=\theta(B)Z_t.
+\]</span></p>
+<p>Here <span class="math inline">\(\mathbf x_t\)</span> is the vector of predictors, <span class="math inline">\(\beta_0\)</span> is the intercept, and <span class="math inline">\(\boldsymbol\beta\)</span> contains the predictor coefficients. The regression error <span class="math inline">\(u_t\)</span> follows an <a href="../topics/arima-processes.html">ARIMA process</a>. The backshift operator <span class="math inline">\(B\)</span> sends <span class="math inline">\(u_t\)</span> to <span class="math inline">\(u_{t-1}\)</span>. The polynomials <span class="math inline">\(\phi\)</span> and <span class="math inline">\(\theta\)</span> contain the autoregressive and moving average coefficients, <span class="math inline">\(d\)</span> is the differencing order, and <span class="math inline">\(Z_t\)</span> is the model’s white-noise innovation.</p>
+</div>
+<div class="intuition">
+<p>Suppose a promotion raises weekly sales, and sales last week were also higher than the regression predicted. The new forecast can include the effect of the upcoming promotion and part of last week’s unexplained increase. The regression handles the promotion, while the ARIMA error model handles how the unexplained part carries forward.</p>
+</div>
+<section id="estimation-and-forecasting" class="level3" data-number="2.1">
+<h3 data-number="2.1" class="anchored" data-anchor-id="estimation-and-forecasting"><span class="header-section-number">2.1</span> Estimation and forecasting</h3>
+<p>Serially correlated regression errors change the uncertainty of coefficient estimates. Fit the regression and error model jointly, and check the resulting innovations for residual serial correlation with tools such as the <a href="../topics/ljung-box-test.html">Ljung-Box test</a>.</p>
+<p>Forecasts require values of the predictors over the forecast horizon. Calendar indicators are known ahead of time. Weather or prices may require separate forecasts or explicit scenarios. Standard intervals conditional on one predictor path leave out uncertainty in that path. In evaluation, use predictor values or forecasts that would have been available at each origin.</p>
+</section>
+</section>
+<section id="python-application" class="level2" data-number="3">
+<h2 data-number="3" class="anchored" data-anchor-id="python-application"><span class="header-section-number">3</span> Python Application</h2>
+<p>Simulate weekly sales with a scheduled promotion that adds two units and an AR(1) regression error. Fit the model on the first 160 weeks. Compare a forecast using the known promotion schedule with a scenario that cancels all promotions over the 20-week horizon.</p>
+<div id="2154d05e" class="cell" data-execution_count="2">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>rng <span class="op">=</span> np.random.default_rng(<span class="dv">42</span>)</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>weeks <span class="op">=</span> np.arange(<span class="dv">180</span>)</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>promotion <span class="op">=</span> (weeks <span class="op">%</span> <span class="dv">5</span> <span class="op">==</span> <span class="dv">0</span>).astype(<span class="bu">float</span>).reshape(<span class="op">-</span><span class="dv">1</span>, <span class="dv">1</span>)</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>error <span class="op">=</span> np.empty(<span class="bu">len</span>(weeks))</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>error[<span class="dv">0</span>] <span class="op">=</span> rng.normal(scale<span class="op">=</span><span class="fl">0.6</span> <span class="op">/</span> np.sqrt(<span class="dv">1</span> <span class="op">-</span> <span class="fl">0.65</span><span class="op">**</span><span class="dv">2</span>))</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> t <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">1</span>, <span class="bu">len</span>(weeks)):</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>    error[t] <span class="op">=</span> <span class="fl">0.65</span> <span class="op">*</span> error[t <span class="op">-</span> <span class="dv">1</span>] <span class="op">+</span> rng.normal(scale<span class="op">=</span><span class="fl">0.6</span>)</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>sales <span class="op">=</span> <span class="dv">10</span> <span class="op">+</span> <span class="dv">2</span> <span class="op">*</span> promotion[:, <span class="dv">0</span>] <span class="op">+</span> error</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>split <span class="op">=</span> <span class="dv">160</span></span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>fit <span class="op">=</span> ARIMA(sales[:split], exog<span class="op">=</span>promotion[:split], order<span class="op">=</span>(<span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">0</span>)).fit()</span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>future_promotion <span class="op">=</span> promotion[split:]</span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>horizon <span class="op">=</span> <span class="bu">len</span>(future_promotion)</span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>scheduled <span class="op">=</span> fit.forecast(steps<span class="op">=</span>horizon, exog<span class="op">=</span>future_promotion)</span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>cancelled <span class="op">=</span> fit.forecast(steps<span class="op">=</span>horizon, exog<span class="op">=</span>np.zeros_like(future_promotion))</span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>coefficient <span class="op">=</span> fit.params[fit.param_names.index(<span class="st">"x1"</span>)]</span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Estimated promotion effect: </span><span class="sc">{</span>coefficient<span class="sc">:.2f}</span><span class="ss">"</span>)</span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a>fig <span class="op">=</span> go.Figure()</span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a>fig.add_scatter(x<span class="op">=</span>weeks[<span class="op">-</span><span class="dv">45</span>:], y<span class="op">=</span>sales[<span class="op">-</span><span class="dv">45</span>:], mode<span class="op">=</span><span class="st">"lines"</span>, name<span class="op">=</span><span class="st">"Observed"</span>)</span>
+<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a>fig.add_scatter(x<span class="op">=</span>weeks[split:], y<span class="op">=</span>scheduled, mode<span class="op">=</span><span class="st">"lines+markers"</span>,</span>
+<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a>                name<span class="op">=</span><span class="st">"Scheduled promotions"</span>, line<span class="op">=</span><span class="bu">dict</span>(dash<span class="op">=</span><span class="st">"dash"</span>))</span>
+<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a>fig.add_scatter(x<span class="op">=</span>weeks[split:], y<span class="op">=</span>cancelled, mode<span class="op">=</span><span class="st">"lines"</span>,</span>
+<span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a>                name<span class="op">=</span><span class="st">"No promotions"</span>, line<span class="op">=</span><span class="bu">dict</span>(color<span class="op">=</span><span class="st">"#a6d189"</span>, dash<span class="op">=</span><span class="st">"dot"</span>))</span>
+<span id="cb2-25"><a href="#cb2-25" aria-hidden="true" tabindex="-1"></a>fig.add_vline(x<span class="op">=</span>split <span class="op">-</span> <span class="dv">1</span>, line_dash<span class="op">=</span><span class="st">"dot"</span>, line_color<span class="op">=</span><span class="st">"#a5adce"</span>)</span>
+<span id="cb2-26"><a href="#cb2-26" aria-hidden="true" tabindex="-1"></a>fig.update_layout(xaxis_title<span class="op">=</span><span class="st">"Week"</span>, yaxis_title<span class="op">=</span><span class="st">"Sales"</span>)</span>
+<span id="cb2-27"><a href="#cb2-27" aria-hidden="true" tabindex="-1"></a>show_plot(fig, load_plotly<span class="op">=</span><span class="va">True</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>Estimated promotion effect: 2.05</code></pre>
+</div>
+<div class="cell-output cell-output-display">
+<div style="height:340px; width:92%;">                        <script>window.PlotlyConfig = {MathJaxConfig: 'local'};</script>
+        <script charset="utf-8" src="https://cdn.plot.ly/plotly-4.1.1.min.js" integrity="sha256-O24V1F27f8pb0glCkelh3cVHLNiHAJ5gCaVtq2aNch8=" crossorigin="anonymous"></script>                <div id="7c9efaf7-6cc9-4838-babe-6223908295df" class="plotly-graph-div" style="height:100%; width:100%;"></div>            <script>                window.PLOTLYENV=window.PLOTLYENV || {};                                if (document.getElementById("7c9efaf7-6cc9-4838-babe-6223908295df")) {                    Plotly.newPlot(                        "7c9efaf7-6cc9-4838-babe-6223908295df",                        [{"mode":"lines","name":"Observed","x":{"dtype":"i2","bdata":"hwCIAIkAigCLAIwAjQCOAI8AkACRAJIAkwCUAJUAlgCXAJgAmQCaAJsAnACdAJ4AnwCgAKEAogCjAKQApQCmAKcAqACpAKoAqwCsAK0ArgCvALAAsQCyALMA"},"y":{"dtype":"f8","bdata":"9eqx8W9GJUB2N79L5ZoiQEmCMcxaGSRAekFIU+B1JkDkN1HhjhgpQI7hvvREzytAP3SMYPBJJUDIIjDnfkciQF1T6MXpMyNAMn7RqZuBIkCINwT12IcmQGyam\u002fh2TyJA7Q+p4pm7IkD7yTofnHQkQMGvYq4KfCRAX9fW\u002feQfKEAyaIoelNYiQDeO26Y2PCFAKzR1g4ueIUBG80cNVWMiQHJN37\u002ffEilAnGsPPrDaJEAN0piJC7wlQLkEUOU+hyRABS7VHOXrIkDk1a1ADCQmQEm6PXfX6yFA9x8MhvYzJUBYHT+Q2MsjQGCKVwqv3yRA9W\u002fD5AN8J0BvlxWdY8gkQKJrUIaC+CRAN8QXiWlxJECedkMaMj0kQJZr812gXidAJwzh+yMgJEBIiivVHokjQAkZzuE4OiJA8B\u002fpRXZQIUCA5CuLHnYmQPPy+AoT5SRAFon2OgzGJEB4nVYNSVwkQFfS7ZDKkyRA"},"type":"scatter"},{"line":{"dash":"dash"},"mode":"lines+markers","name":"Scheduled promotions","x":{"dtype":"i2","bdata":"oAChAKIAowCkAKUApgCnAKgAqQCqAKsArACtAK4ArwCwALEAsgCzAA=="},"y":{"dtype":"f8","bdata":"o+\u002fX1k1NJ0B0w8E992UjQN504bOdhiNAmN85fmycI0BA1uJa\u002faojQI++C7DwzCdAXnHscze7I0Da9UeMjr8jQBUI66t0wiNA49\u002fxWWTEI0AzPKAs6N0nQDVP2I6MxiNAm9qqQSDHI0Axjk3ogscjQNhcZszExyNAW7t4jingJ0DRTh40DsgjQIJCVdYhyCNAc0ty8y7II0Bmf7u1N8gjQA=="},"type":"scatter"},{"line":{"color":"#a6d189","dash":"dot"},"mode":"lines","name":"No promotions","x":{"dtype":"i2","bdata":"oAChAKIAowCkAKUApgCnAKgAqQCqAKsArACtAK4ArwCwALEAsgCzAA=="},"y":{"dtype":"f8","bdata":"zSpTFxU1I0B0w8E992UjQN504bOdhiNAmN85fmycI0BA1uJa\u002faojQLn5hvC3tCNAXnHscze7I0Da9UeMjr8jQBUI66t0wiNA49\u002fxWWTEI0Bddxttr8UjQDVP2I6MxiNAm9qqQSDHI0Axjk3ogscjQNhcZszExyNAhfbzzvDHI0DRTh40DsgjQIJCVdYhyCNAc0ty8y7II0Bmf7u1N8gjQA=="},"type":"scatter"}],                        {"template":{"layout":{"colorway":["#8caaee","#ef9f76"],"font":{"color":"#c6d0f5"},"paper_bgcolor":"#303446","plot_bgcolor":"#303446","xaxis":{"gridcolor":"#414559","zerolinecolor":"#626880"},"yaxis":{"gridcolor":"#414559","zerolinecolor":"#626880"}}},"shapes":[{"line":{"color":"#a5adce","dash":"dot"},"type":"line","x0":159,"x1":159,"xref":"x","y0":0,"y1":1,"yref":"y domain"}],"xaxis":{"title":{"text":"Week"}},"yaxis":{"title":{"text":"Sales"}},"margin":{"l":48,"r":24,"t":52,"b":48},"legend":{"orientation":"h","x":0,"y":1.02,"yanchor":"bottom"},"height":340,"autosize":true,"hovermode":"x unified"},                        {"responsive": true}                    )                };            </script>        </div>
+</div>
+</div>
+<p>The two forecasts share the same predicted error component. They differ on promotion weeks by the estimated regression coefficient. With observational data, a difference between fitted scenarios is a model prediction. Interpreting it as a causal effect requires additional assumptions about how promotions were assigned.</p>
+</section>
+<section id="references" class="level2" data-number="4">
+<h2 data-number="4" class="anchored" data-anchor-id="references"><span class="header-section-number">4</span> References</h2>
 <ul>
-<li>[12] Build a stochastic pywr model of the California Central Valley. | status: in progress | owner: claude Branch <code>pywr-cv-model</code>, project in projects/pywr/. Stage 1: toy network (reservoir, demand, inflow). Then simplified CV, stochastic inflows, and a link to the game model in ~/vault/projects/gwmfg/gwmpy. Do not render or commit docs/.</li>
+<li><a href="https://www.statsmodels.org/stable/generated/statsmodels.tsa.arima.model.ARIMA.html">Statsmodels ARIMA model</a></li>
 </ul>
 </section>
-<section id="backlog" class="level2">
-<h2 class="anchored" data-anchor-id="backlog">Backlog</h2>
+<section id="related-topics" class="level2" data-number="5">
+<h2 data-number="5" class="anchored" data-anchor-id="related-topics"><span class="header-section-number">5</span> Related Topics</h2>
 <ul>
-<li><p>[06] Add a dated SPX market snapshot and empirical comparison. | status: todo | owner: me Supply aligned quotes, spot, settlement timestamps, rates, dividend yield and provenance using the schema in projects/bs-option-pricing/index.qmd. Save comparison results and inspect quote uncertainty before concluding.</p></li>
-<li><p>[01] Add university projects to website. | status: in progress | owner: claude</p></li>
-<li><p>[02] Populate and maintain the topic knowledge graph. | status: in progress | owner: claude Work through the <code>_topics-audit.md</code> backlog on branch <code>topics-graph</code>: create missing linked notes, fill stubs and thin notes, add orphans to hubs, fix malformed links. Re-run <code>_tools/topics_audit.py</code> after each batch. Do not render or commit <code>docs/</code>.</p></li>
-<li><p>[03] Weekly quantitative finance deep-dive posts. | status: in progress | owner: claude One post per week in <code>posts/qf-weekly-YYYY-MM-DD/index.qmd</code> (template: <code>_templates/weekly-post.qmd</code>), category “Quant Finance Weekly”. Single deep-dive on one recent paper or development, linking to <code>topics/</code> notes. Drafts only: do not publish, render or commit <code>docs/</code> without confirmation. First draft: arXiv 2611.07120 (rough squared VIX model).</p></li>
-</ul>
-</section>
-<section id="done" class="level2">
-<h2 class="anchored" data-anchor-id="done">Done</h2>
-<ul>
-<li><p>[18] Add industry resume to the About page | status: done | owner: codex Added and verified both PDF buttons in the source and local Pages output.</p></li>
-<li><p>[17] Remove the custom Plotly template and numerical MFG loader. | status: done | owner: codex</p></li>
-<li><p>[16] Load the shared Plotly style from the numerical MFG setup cell. | status: done | owner: codex Verified the shared loader from both a project and a topic directory.</p></li>
-<li><p>[15] Revert Plotly theme switching and provide a shared dark template. | status: done | owner: codex Restored the MFG figure and verified the reusable Frappé template.</p></li>
-<li><p>[14] Sync the numerical MFG Plotly figure with the site theme. | status: done | owner: codex Checked template switching and verified the chart script survives rendering.</p></li>
-<li><p>[13] Write the numerical mean-field games project background. | status: done | owner: codex Added the historical context, equilibrium formulation, and links to topics.</p></li>
-<li><p>[11] Complete the highest-roll EV analytical solution. | status: done | owner: codex Corrected conditioning and tail probabilities; derived 31/6 and added a direct symmetry check. Verified the sum and an independent simulation.</p></li>
-<li><p>[10] Commit the missing gitlink replacement for Pages. | status: done | owner: codex Per user instruction, committed directly on main as 5c5d2bb. The project is a normal directory in HEAD; submodule inspection and five tests pass. Push remains with the user.</p></li>
-<li><p>[09] Fix the option project gitlink breaking GitHub Pages. | status: done | owner: codex Backed up nested Git metadata to the temporary directory bs-option-pricing-git-backup-hw_oy897/git; staged replacement of the gitlink with six regular project files. Submodule inspection succeeds and all five pricing tests pass. Commit and push remain with the user.</p></li>
-<li><p>[08] Match the pricing plot to the website dark theme. | status: done | owner: codex Applied Catppuccin Frappe background, text, blue and peach accents. Regenerated and visually checked the image; pricing results unchanged.</p></li>
-<li><p>[07] Visualize Monte Carlo option pricing and add gallery image. | status: done | owner: codex Added a reproducible 100,000-path plot, convergence intervals and pricing explanation; configured the image and Current category for the gallery. Verified payoff moments and reference price; five regression tests pass. Source image inspected; site not rendered or published.</p></li>
-<li><p>[05] Apply Black-Scholes project review fixes. | status: done | owner: codex Added dividend-aware prices, boundary validation, guarded IV inversion, timestamped snapshot analysis and conditional empirical conclusions. Five regression tests and all enabled Python examples pass locally.</p></li>
-<li><p>[04] Review the Black-Scholes option pricing project. | status: done | owner: codex Checked derivations and ran local Python cells and boundary probes. Follow-ups: include dividends for SPX; preserve empirical results; handle invalid quotes and boundary inputs; use precise settlement timestamps.</p></li>
+<li><a href="../topics/time-series-analysis.html">Time Series Analysis</a></li>
+<li><a href="../topics/linear-regression.html">Linear Regression</a></li>
+<li><a href="../topics/arima-processes.html">ARIMA Processes</a></li>
+<li><a href="../topics/sarima-processes.html">SARIMA Processes</a></li>
+<li><a href="../topics/rolling-origin-forecast-evaluation.html">Forecast Evaluation with Rolling Origins</a></li>
+<li><a href="../topics/multi-step-forecasts-and-prediction-intervals.html">Multi-Step Forecasts and Prediction Intervals</a></li>
 </ul>
 
 
-</section>
+<div id="quarto-backlinks" class="quarto-backlinks">
+<div class="quarto-backlinks__title">
+Backlinks
+</div>
+<ul>
+<li><a href="../topics/time-series-analysis.html">Time Series Analysis</a></li>
+</ul>
+</div>
 </section>
 
 <a onclick="window.scrollTo(0, 0); return false;" role="button" id="quarto-back-to-top"><i class="bi bi-arrow-up"></i> Back to top</a></main> <!-- /main -->

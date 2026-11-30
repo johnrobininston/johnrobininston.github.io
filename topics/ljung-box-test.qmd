@@ -1,15 +1,36 @@
 ---
+id: ljung-box-test
+aliases: []
+tags: [time-series]
 title: Ljung-Box Test
 author: John Robin Inston
 date: 2026-09-25
 number-sections: true
 title-block-banner: false
+code-fold: true
+jupyter: website
 ---
 
-### Ljung-Box Test
+```{python}
+import numpy as np
+from statsmodels.stats.diagnostic import acorr_ljungbox
+from statsmodels.tsa.arima.model import ARIMA
+from statsmodels.tsa.arima_process import ArmaProcess
+```
+
+## Introduction
+
+The Ljung-Box test checks for serial correlation remaining after a
+time-series model is fitted. In a Box-Jenkins workflow it helps assess
+whether the model captured the dependence in the data before its
+forecasts are used.
+
+## Definition and Properties
+
 After fitting a model ([[arma-processes|ARMA]], [[garch-models|GARCH]],
-regression), the residuals should behave like [[white-noise|white noise]] if
-the model is correctly specified. The **Ljung-Box test** is a portmanteau
+regression), inspect whether the residuals behave like
+[[time-series-fundamentals#white-noise|white noise]]. The **Ljung-Box test** is
+a portmanteau
 (joint) test of whether the first $K$ residual autocorrelations are
 simultaneously zero, rather than testing each lag individually (which would
 inflate false-positive rates).
@@ -18,28 +39,61 @@ inflate false-positive rates).
 
 Given sample residual ACF $\hat\rho(h)$ (see
 [[autocovariance-and-autocorrelation-function]]) from $n$ residuals of a fitted
-model with $m$ estimated parameters,
+model with $m$ fitted AR and MA coefficients,
 $$
 Q_{LB} = n(n+2)\sum_{h=1}^K \frac{\hat\rho(h)^2}{n-h}.
 $$
 Under $H_0$: the residuals are white noise, $Q_{LB} \sim \chi^2_{K-m}$
-approximately for large $n$ (degrees of freedom reduced by the $m$ parameters
-already fit). Large $Q_{LB}$ (small $p$-value) rejects white-noise residuals,
-indicating remaining structure the model failed to capture — suggesting a
+approximately for large $n$ and $K>m$ in the ARMA setting. A large
+$Q_{LB}$ (small $p$-value) is evidence against zero residual correlations,
+indicating remaining structure the model failed to capture - suggesting a
 higher $ARMA$ order, missed seasonality (check seasonal lags, see
 [[sarima-processes]]), or (if applied to squared residuals) remaining
 [[arch-models|ARCH]] effects requiring a GARCH-type variance model.
 
 :::
 
+:::{.intuition}
+
+Several small residual autocorrelations can add up to evidence of
+missed structure. The test squares each correlation so positive and
+negative values both count toward the same measure of evidence.
+
+:::
+
 **Practical use.** Standard final diagnostic step after model fitting,
-alongside inspecting the ACF/PACF of residuals directly and comparing
+alongside inspecting the residual autocorrelations and comparing
 candidates via [[model-selection]]. Applying the test to
 *squared* residuals is the standard way to check whether conditional
 heteroskedasticity ([[arch-models|ARCH]]/[[garch-models|GARCH]] effects)
 remains unmodeled.
 
-### References
+## Python Application
+
+Simulate an AR(1) and compare an intercept-free white-noise model with
+an AR(1). Use the same residual window and test through lag 12.
+Set the degrees-of-freedom adjustment to the number of fitted AR and
+MA coefficients.
+
+```{python}
+rng = np.random.default_rng(42)
+process = ArmaProcess([1, -0.65], [1])
+series = process.generate_sample(1000, burnin=200, distrvs=rng.normal)
+
+for order in (0, 1):
+    fit = ARIMA(series, order=(order, 0, 0), trend="n").fit()
+    result = acorr_ljungbox(fit.resid[1:], lags=[12], model_df=order)
+    print(f"AR({order}) residual p-value: {result['lb_pvalue'].iloc[0]:.3g}")
+```
+
+The white-noise model leaves substantial correlation in its residuals.
+The AR(1) residuals provide much less evidence of serial correlation
+at these lags.
+
+## Related Topics
+
 - [[autocovariance-and-autocorrelation-function]]
 - [[model-selection]]
 - [[arch-models]]
+- [[time-series-analysis]]
+- [[arma-processes]]

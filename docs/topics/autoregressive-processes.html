@@ -28,10 +28,45 @@ ul.task-list li input[type="checkbox"] {
   margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
   vertical-align: middle;
 }
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
 </style>
 
 
-<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jquery@3.5.1/dist/jquery.min.js" integrity="sha384-ZvpUoO/+PpLXR1lu4jmpXWu80pZlYUAfxl5NsBMWOEPSjUn/6Z/hRTt8+pR6L4N2" crossorigin="anonymous"></script><script src="../site_libs/quarto-nav/quarto-nav.js"></script>
 <script src="../site_libs/quarto-nav/headroom.min.js"></script>
 <script src="../site_libs/clipboard/clipboard.min.js"></script>
 <script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
@@ -82,6 +117,9 @@ ul.task-list li input[type="checkbox"] {
     "search-label": "Search"
   }
 }</script>
+<script src="https://cdn.jsdelivr.net/npm/requirejs@2.3.6/require.min.js" integrity="sha384-c9c+LnTbwQ3aujuU7ULEPVvgLs+Fn6fJUvIGTsuu1ZcCf11fiEubah0ttpca4ntM sha384-6V1/AdqZRWk1KAlWbKBlGhN7VG4iE/yAZcO6NZPMF8od0vukrvr0tg4qY6NSrItx" crossorigin="anonymous"></script>
+
+<script type="application/javascript">define('jquery', [],function() {return window.jQuery;})</script>
 
   <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
   <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
@@ -358,9 +396,19 @@ window.Quarto = {
     <h2 id="toc-title">On this page</h2>
    
   <ul>
-  <li><a href="#autoregressive-processes" id="toc-autoregressive-processes" class="nav-link active" data-scroll-target="#autoregressive-processes"><span class="header-section-number">0.1</span> Autoregressive Processes</a></li>
-  <li><a href="#yule-walker-equations" id="toc-yule-walker-equations" class="nav-link" data-scroll-target="#yule-walker-equations"><span class="header-section-number">0.2</span> Yule-Walker Equations</a></li>
-  <li><a href="#references" id="toc-references" class="nav-link" data-scroll-target="#references"><span class="header-section-number">0.3</span> References</a></li>
+  <li><a href="#introduction" id="toc-introduction" class="nav-link active" data-scroll-target="#introduction"><span class="header-section-number">1</span> Introduction</a></li>
+  <li><a href="#definition-and-properties" id="toc-definition-and-properties" class="nav-link" data-scroll-target="#definition-and-properties"><span class="header-section-number">2</span> Definition and Properties</a>
+  <ul class="collapse">
+  <li><a href="#stationarity-and-causality" id="toc-stationarity-and-causality" class="nav-link" data-scroll-target="#stationarity-and-causality"><span class="header-section-number">2.1</span> Stationarity and causality</a></li>
+  <li><a href="#autocorrelation-and-the-yule-walker-equations" id="toc-autocorrelation-and-the-yule-walker-equations" class="nav-link" data-scroll-target="#autocorrelation-and-the-yule-walker-equations"><span class="header-section-number">2.2</span> Autocorrelation and the Yule-Walker equations</a></li>
+  </ul></li>
+  <li><a href="#python-application" id="toc-python-application" class="nav-link" data-scroll-target="#python-application"><span class="header-section-number">3</span> Python Application</a>
+  <ul class="collapse">
+  <li><a href="#simulate-an-ar1-process" id="toc-simulate-an-ar1-process" class="nav-link" data-scroll-target="#simulate-an-ar1-process"><span class="header-section-number">3.1</span> Simulate an AR(1) process</a></li>
+  <li><a href="#fit-and-overlay-the-model" id="toc-fit-and-overlay-the-model" class="nav-link" data-scroll-target="#fit-and-overlay-the-model"><span class="header-section-number">3.2</span> Fit and overlay the model</a></li>
+  <li><a href="#compare-the-sample-and-theoretical-acf" id="toc-compare-the-sample-and-theoretical-acf" class="nav-link" data-scroll-target="#compare-the-sample-and-theoretical-acf"><span class="header-section-number">3.3</span> Compare the sample and theoretical ACF</a></li>
+  </ul></li>
+  <li><a href="#related-topics" id="toc-related-topics" class="nav-link" data-scroll-target="#related-topics"><span class="header-section-number">4</span> Related Topics</a></li>
   </ul>
 </nav>
     </div>
@@ -399,28 +447,160 @@ window.Quarto = {
 </header>
 
 
-<section id="autoregressive-processes" class="level3" data-number="0.1">
-<h3 data-number="0.1" class="anchored" data-anchor-id="autoregressive-processes"><span class="header-section-number">0.1</span> Autoregressive Processes</h3>
+<div id="a4c22e31" class="cell" data-execution_count="1">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> plotly.graph_objects <span class="im">as</span> go</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> IPython.display <span class="im">import</span> HTML, display</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> statsmodels.tsa.arima.model <span class="im">import</span> ARIMA</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>frappe <span class="op">=</span> go.layout.Template(layout<span class="op">=</span>go.Layout(</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>    paper_bgcolor<span class="op">=</span><span class="st">"#303446"</span>,</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>    plot_bgcolor<span class="op">=</span><span class="st">"#303446"</span>,</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>    font<span class="op">=</span><span class="bu">dict</span>(color<span class="op">=</span><span class="st">"#c6d0f5"</span>),</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>    colorway<span class="op">=</span>[<span class="st">"#8caaee"</span>, <span class="st">"#ef9f76"</span>],</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>    xaxis<span class="op">=</span><span class="bu">dict</span>(gridcolor<span class="op">=</span><span class="st">"#414559"</span>, zerolinecolor<span class="op">=</span><span class="st">"#626880"</span>),</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>    yaxis<span class="op">=</span><span class="bu">dict</span>(gridcolor<span class="op">=</span><span class="st">"#414559"</span>, zerolinecolor<span class="op">=</span><span class="st">"#626880"</span>),</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>))</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> show_plot(fig, load_plotly<span class="op">=</span><span class="va">False</span>):</span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>    fig.update_layout(</span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>        template<span class="op">=</span>frappe, height<span class="op">=</span><span class="dv">340</span>, autosize<span class="op">=</span><span class="va">True</span>, hovermode<span class="op">=</span><span class="st">"x unified"</span>,</span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>        margin<span class="op">=</span><span class="bu">dict</span>(l<span class="op">=</span><span class="dv">48</span>, r<span class="op">=</span><span class="dv">24</span>, t<span class="op">=</span><span class="dv">52</span>, b<span class="op">=</span><span class="dv">48</span>),</span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>        legend<span class="op">=</span><span class="bu">dict</span>(orientation<span class="op">=</span><span class="st">"h"</span>, x<span class="op">=</span><span class="dv">0</span>, y<span class="op">=</span><span class="fl">1.02</span>, yanchor<span class="op">=</span><span class="st">"bottom"</span>),</span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>    display(HTML(fig.to_html(</span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>        full_html<span class="op">=</span><span class="va">False</span>,</span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a>        include_plotlyjs<span class="op">=</span><span class="st">"cdn"</span> <span class="cf">if</span> load_plotly <span class="cf">else</span> <span class="va">False</span>,</span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a>        default_width<span class="op">=</span><span class="st">"92%"</span>, config<span class="op">=</span><span class="bu">dict</span>(responsive<span class="op">=</span><span class="va">True</span>),</span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a>    )))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<section id="introduction" class="level2" data-number="1">
+<h2 data-number="1" class="anchored" data-anchor-id="introduction"><span class="header-section-number">1</span> Introduction</h2>
+<p>Autoregressive models describe how past values of a time series help predict its next value. They are used to forecast quantities such as demand and to model persistence in economic data. This note introduces the model, explains when its behavior is stable over time, and fits an AR(1) model to simulated data.</p>
+</section>
+<section id="definition-and-properties" class="level2" data-number="2">
+<h2 data-number="2" class="anchored" data-anchor-id="definition-and-properties"><span class="header-section-number">2</span> Definition and Properties</h2>
 <div class="definition" data-title="AR(p) Process">
-<p>A time series <span class="math inline">\(\{X_t\}\)</span> is an <strong>autoregressive process of order <span class="math inline">\(p\)</span></strong>, <span class="math inline">\(AR(p)\)</span>, if <span class="math display">\[
-X_t = \phi_1 X_{t-1} + \dots + \phi_p X_{t-p} + Z_t, \qquad Z_t \sim [[white-noise|WN]](0,\sigma_Z^2).
-\]</span> With the backshift operator, <span class="math inline">\(\phi(B)X_t = Z_t\)</span> where <span class="math inline">\(\phi(B) = 1-\phi_1B-\dots-\phi_pB^p\)</span>.</p>
+<p>A time series <span class="math inline">\(\{X_t\}\)</span> is an <strong>autoregressive process of order <span class="math inline">\(p\)</span></strong>, <span class="math inline">\(AR(p)\)</span>, if it satisfies the recursion</p>
+<p><span class="math display">\[
+X_t = \phi_1 X_{t-1} + \cdots + \phi_p X_{t-p} + Z_t.
+\]</span></p>
+<p>The coefficients <span class="math inline">\(\phi_1,\ldots,\phi_p\)</span> weight the past <span class="math inline">\(p\)</span> observations. The innovations <span class="math inline">\(Z_t\)</span> are <a href="../topics/time-series-fundamentals.html#white-noise">white noise</a> with variance <span class="math inline">\(\sigma_Z^2\)</span>. Define the backshift operator <span class="math inline">\(B\)</span> by <span class="math inline">\(B^j X_t = X_{t-j}\)</span>. Then <span class="math inline">\(\phi(B) X_t = Z_t\)</span>, where <span class="math inline">\(\phi(z) = 1-\sum_{j=1}^p \phi_j z^j\)</span>.</p>
 </div>
+<div class="intuition">
+<p>An autoregressive process uses past observations to predict the next one. In an AR(1) process with coefficient <span class="math inline">\(0.7\)</span>, the prediction is <span class="math inline">\(70\%\)</span> of the previous observation. A new shock pushes the actual observation away from that prediction. Because each observation feeds into the next one, a one-unit shock adds <span class="math inline">\(1\)</span> now, <span class="math inline">\(0.7\)</span> one step later, and <span class="math inline">\(0.49\)</span> two steps later. Its influence fades gradually. In a <a href="../topics/moving-average-processes.html">finite moving average process</a>, the influence of a shock ends after a fixed number of steps.</p>
+</div>
+<section id="stationarity-and-causality" class="level3" data-number="2.1">
+<h3 data-number="2.1" class="anchored" data-anchor-id="stationarity-and-causality"><span class="header-section-number">2.1</span> Stationarity and causality</h3>
 <div class="theorem" data-title="Stationarity and Causality">
-<p>An <span class="math inline">\(AR(p)\)</span> process has a (unique) stationary and <a href="../topics/causality-and-invertibility.html">causal</a> solution iff the roots of <span class="math inline">\(\phi(z)\)</span> lie strictly outside the unit circle, i.e.&nbsp;<span class="math inline">\(\phi(z)\neq 0\)</span> for <span class="math inline">\(|z|\leq 1\)</span>. In that case <span class="math inline">\(X_t = \psi(B)Z_t\)</span> for an absolutely summable <span class="math inline">\(\psi(B) = \phi(B)^{-1}\)</span> — an <span class="math inline">\(AR\)</span> process is an infinite-order <span class="math inline">\(MA\)</span> process (contrast with <a href="../topics/moving-average-processes.html">Moving Average Processes</a>, where finite <span class="math inline">\(MA(q)\)</span> is a limit of <span class="math inline">\(AR(\infty)\)</span>).</p>
+<p>An <span class="math inline">\(AR(p)\)</span> process has a unique <a href="../topics/time-series-fundamentals.html#stationary-processes">weakly stationary</a> and <a href="../topics/causality-and-invertibility.html">causal</a> solution if and only if every root of <span class="math inline">\(\phi(z)\)</span> lies outside the unit circle.</p>
 </div>
-<p>All (causal, stationary) <span class="math inline">\(AR(p)\)</span> models are automatically <strong>invertible</strong>. Unlike <span class="math inline">\(MA(q)\)</span>, the ACF of an <span class="math inline">\(AR(p)\)</span> process decays (exponentially, possibly with oscillation) rather than cutting off, which is why the <a href="../topics/partial-autocorrelation-function.html">PACF</a> — which does cut off at lag <span class="math inline">\(p\)</span> — is used instead to identify the order.</p>
+<p>In that case, <span class="math inline">\(1/\phi(z)\)</span> has a power series with absolutely summable coefficients. Those coefficients give the weights in an infinite moving average of current and past innovations. The model is <strong>invertible</strong> because <span class="math inline">\(Z_t=\phi(B)X_t\)</span> recovers the innovation from current and past observations. For an <span class="math inline">\(AR(1)\)</span>, the root condition reduces to <span class="math inline">\(|\phi_1|&lt;1\)</span>.</p>
 </section>
-<section id="yule-walker-equations" class="level3" data-number="0.2">
-<h3 data-number="0.2" class="anchored" data-anchor-id="yule-walker-equations"><span class="header-section-number">0.2</span> Yule-Walker Equations</h3>
-<p>The ACF of an <span class="math inline">\(AR(p)\)</span> satisfies the recursion <span class="math display">\[
-\rho_X(k) - \phi_1\rho_X(k-1) - \dots - \phi_p \rho_X(k-p) = 0, \qquad k \geq 1,
-\]</span> see <a href="../topics/yule-walker-equations.html">Yule-Walker Equations</a> for the full system and sample-based estimation via the <a href="../topics/durbin-levinson-algorithm.html">Durbin-Levinson Algorithm</a>.</p>
+<section id="autocorrelation-and-the-yule-walker-equations" class="level3" data-number="2.2">
+<h3 data-number="2.2" class="anchored" data-anchor-id="autocorrelation-and-the-yule-walker-equations"><span class="header-section-number">2.2</span> Autocorrelation and the Yule-Walker equations</h3>
+<p>Let <span class="math inline">\(\rho_X(k)\)</span> be the <a href="../topics/autocovariance-and-autocorrelation-function.html">autocorrelation function</a> (ACF) at lag <span class="math inline">\(k\)</span>. For a causal <span class="math inline">\(AR(p)\)</span>, it satisfies</p>
+<p><span class="math display">\[
+\rho_X(k) = \sum_{j=1}^p \phi_j \rho_X(k-j), \qquad k \ge 1,
+\]</span></p>
+<p>using <span class="math inline">\(\rho_X(0)=1\)</span> and <span class="math inline">\(\rho_X(-k)=\rho_X(k)\)</span>. For an <span class="math inline">\(AR(1)\)</span> this gives <span class="math inline">\(\rho_X(k)=\phi_1^k\)</span> for <span class="math inline">\(k\ge 0\)</span>. A positive <span class="math inline">\(\phi_1\)</span> gives a gradual decay, and a negative <span class="math inline">\(\phi_1\)</span> gives alternating signs. For higher orders, the decay can combine several patterns.</p>
+<p>The <a href="../topics/partial-autocorrelation-function.html">partial autocorrelation function</a> (PACF) cuts off after lag <span class="math inline">\(p\)</span>. The cutoff helps identify the order of an AR model. See the <a href="../topics/yule-walker-equations.html">Yule-Walker equations</a> for the full system and the <a href="../topics/durbin-levinson-algorithm.html">Durbin-Levinson algorithm</a> for a recursive solution.</p>
 </section>
-<section id="references" class="level3" data-number="0.3">
-<h3 data-number="0.3" class="anchored" data-anchor-id="references"><span class="header-section-number">0.3</span> References</h3>
+</section>
+<section id="python-application" class="level2" data-number="3">
+<h2 data-number="3" class="anchored" data-anchor-id="python-application"><span class="header-section-number">3</span> Python Application</h2>
+<section id="simulate-an-ar1-process" class="level3" data-number="3.1">
+<h3 data-number="3.1" class="anchored" data-anchor-id="simulate-an-ar1-process"><span class="header-section-number">3.1</span> Simulate an AR(1) process</h3>
+<p>Generate 2,000 observations from <span class="math inline">\(X_t = 0.7X_{t-1} + Z_t\)</span> using independent standard normal innovations. Start the recursion with a draw from the stationary normal distribution, whose variance is <span class="math inline">\(1/(1-0.7^2)\)</span>. The chart shows the first 100 observations.</p>
+<div id="aaaa598a" class="cell" data-execution_count="2">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>phi <span class="op">=</span> <span class="fl">0.7</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>rng <span class="op">=</span> np.random.default_rng(<span class="dv">42</span>)</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>innovations <span class="op">=</span> rng.standard_normal(<span class="dv">2000</span>)</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>series <span class="op">=</span> np.empty_like(innovations)</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>previous <span class="op">=</span> rng.normal(scale<span class="op">=</span><span class="dv">1</span> <span class="op">/</span> np.sqrt(<span class="dv">1</span> <span class="op">-</span> phi<span class="op">**</span><span class="dv">2</span>))</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> index, shock <span class="kw">in</span> <span class="bu">enumerate</span>(innovations):</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>    previous <span class="op">=</span> phi <span class="op">*</span> previous <span class="op">+</span> shock</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>    series[index] <span class="op">=</span> previous</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>window <span class="op">=</span> <span class="bu">slice</span>(<span class="dv">0</span>, <span class="dv">100</span>)</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>time <span class="op">=</span> np.arange(<span class="dv">1</span>, <span class="bu">len</span>(series) <span class="op">+</span> <span class="dv">1</span>)</span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>process_fig <span class="op">=</span> go.Figure(go.Scatter(</span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>    x<span class="op">=</span>time[window], y<span class="op">=</span>series[window], mode<span class="op">=</span><span class="st">"lines"</span>, name<span class="op">=</span><span class="st">"Simulated"</span></span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>))</span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>process_fig.update_layout(title<span class="op">=</span><span class="st">"Simulated AR(1) process"</span>,</span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>                          xaxis_title<span class="op">=</span><span class="st">"Time step"</span>, yaxis_title<span class="op">=</span><span class="st">"Value"</span>)</span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a>show_plot(process_fig, load_plotly<span class="op">=</span><span class="va">True</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-display">
+<div style="height:340px; width:92%;">                        <script>window.PlotlyConfig = {MathJaxConfig: 'local'};</script>
+        <script charset="utf-8" src="https://cdn.plot.ly/plotly-4.1.1.min.js" integrity="sha256-O24V1F27f8pb0glCkelh3cVHLNiHAJ5gCaVtq2aNch8=" crossorigin="anonymous"></script>                <div id="ddc7d08a-6d0d-4cf5-b799-b4ec23317d8c" class="plotly-graph-div" style="height:100%; width:100%;"></div>            <script>                window.PLOTLYENV=window.PLOTLYENV || {};                                if (document.getElementById("ddc7d08a-6d0d-4cf5-b799-b4ec23317d8c")) {                    Plotly.newPlot(                        "ddc7d08a-6d0d-4cf5-b799-b4ec23317d8c",                        [{"mode":"lines","name":"Simulated","x":{"dtype":"i1","bdata":"AQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHyAhIiMkJSYnKCkqKywtLi8wMTIzNDU2Nzg5Ojs8PT4\u002fQEFCQ0RFRkdISUpLTE1OT1BRUlNUVVZXWFlaW1xdXl9gYWJjZA=="},"y":{"dtype":"f8","bdata":"GA1x\u002fEWzwb+jS+HlQjDyv6DPpUsdMae\u002f7QqTflsV7T9WJqOmkAn1vxwQlbfPxwHAhbZL0+bY9r9ESf2Rjw31v4ro7y0FA+6\u002fVnKQACAn+L9Mug4gY7HGvxy9tV0H6+Q\u002fiA7RkHHB4D\u002fD3kw5fOb3P3lc+6HbNfg\u002fxJ\u002fOg7WWyT+MCZ41LkfgP\u002fyeRtEjSuO\u002f8v+hRCI33T8bbepWaEHRPwBoOk8+s28\u002fCi\u002flFfyz5b+IlrmN3u3nP37PRvNnnNc\u002f0gSxEEfFxb+l6wjVACjev0BAaO2z6sk\u002fP\u002f8QcMo64D8aBD+HdZHoP9N4qjLo++4\u002ftphuki2OBkBCO1teLBP5P21KLdqMtuI\u002fM0caBBXi2b8BiHgL803VPzTqAy+2yvU\u002fVGZPHr3c6j+8vpWBsCnQv77ELLQrBfC\u002fMH0T6Lm\u002fqb96cmOjWajmP03dRufhnvA\u002fsOs\u002fnq2Prz\u002fUhSP1s57RPxxW8LlFzdM\u002fHjp\u002fEHzb2z80W0TQYdHyP1iLrssDwPA\u002fRkGquXCW9j+WjxkZg+TwP2UYMjtkc\u002fA\u002f\u002fEloC7ud9T8\u002fMfYtzF3gvxQ0Pduar+W\u002ftn1bjWo77r8+IP+ro830v6OmqyHu9vK\u002fs801LahJ5T9Cn1jdQZzZv+5sOjxyBeY\u002flDjaq+03878wfzqTo8\u002fyv9iA0xafIOW\u002fxKlY+mLCvz9tKKPnxonpP7GY66\u002fFofU\u002fhClQFCAg4z+gH2BMxYSmv0KYTWdUeOo\u002fFArjEYjQ2D9iUmOmhBHwv8qkijpoYf2\u002fPjNS4YejAcBwBmpoX73wv3YEXSfF4OK\u002f4zXQqgjD0T9sDG8IXtLNv0AXcKvpoHK\u002fDZgCq8Hq4z\u002fghgPQ2SvAP8yhkWtgcuE\u002fkdrqOxHw0b\u002fo4hRVXOXhv8D0czgmvui\u002fV22GhxzL+79gkA6h4FPnvzQqOH+oWe+\u002fvtO84ZuL5b\u002fgnkDMbFaDP6n3sOBBAN0\u002fns9TK1Nx7z94gtf8u9viP6Bf8EK6D4a\u002fzrfLvZZWtr8RixuWgvn7v1zEWAI3XgXAPH1wCgqKCcAfDF0s\u002fdoJwO1Kqfsbzf2\u002f8lM+\u002f5usAcA="},"type":"scatter"}],                        {"template":{"layout":{"colorway":["#8caaee","#ef9f76"],"font":{"color":"#c6d0f5"},"paper_bgcolor":"#303446","plot_bgcolor":"#303446","xaxis":{"gridcolor":"#414559","zerolinecolor":"#626880"},"yaxis":{"gridcolor":"#414559","zerolinecolor":"#626880"}}},"title":{"text":"Simulated AR(1) process"},"xaxis":{"title":{"text":"Time step"}},"yaxis":{"title":{"text":"Value"}},"margin":{"l":48,"r":24,"t":52,"b":48},"legend":{"orientation":"h","x":0,"y":1.02,"yanchor":"bottom"},"height":340,"autosize":true,"hovermode":"x unified"},                        {"responsive": true}                    )                };            </script>        </div>
+</div>
+</div>
+</section>
+<section id="fit-and-overlay-the-model" class="level3" data-number="3.2">
+<h3 data-number="3.2" class="anchored" data-anchor-id="fit-and-overlay-the-model"><span class="header-section-number">3.2</span> Fit and overlay the model</h3>
+<p>Fit an AR(1) with zero mean to all 2,000 observations using <a href="../topics/maximum-likelihood-estimation.html">maximum likelihood</a>. Overlay the fitted model’s one-step-ahead predictions on the same window. Each prediction multiplies the previous observation by the estimated coefficient. The overlay starts at the second observation so each prediction has an observed predecessor.</p>
+<div id="bc05406b" class="cell" data-execution_count="3">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>fit <span class="op">=</span> ARIMA(series, order<span class="op">=</span>(<span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">0</span>), trend<span class="op">=</span><span class="st">"n"</span>).fit()</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>estimate <span class="op">=</span> fit.arparams[<span class="dv">0</span>]</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>fitted_fig <span class="op">=</span> go.Figure(process_fig)</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>fitted_fig.add_scatter(</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>    x<span class="op">=</span>time[<span class="dv">1</span>:window.stop], y<span class="op">=</span>fit.fittedvalues[<span class="dv">1</span>:window.stop], mode<span class="op">=</span><span class="st">"lines"</span>,</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>    line<span class="op">=</span><span class="bu">dict</span>(dash<span class="op">=</span><span class="st">"dash"</span>), name<span class="op">=</span><span class="st">"One-step prediction"</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>fitted_fig.update_layout(</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>    title<span class="op">=</span><span class="ss">f"Simulated series and AR(1) fit (estimated φ = </span><span class="sc">{</span>estimate<span class="sc">:.3f}</span><span class="ss">)"</span></span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>show_plot(fitted_fig)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-display">
+<div style="height:340px; width:92%;">                            <div id="d7ff73c9-b58d-46e8-b566-40b39381e60c" class="plotly-graph-div" style="height:100%; width:100%;"></div>            <script>                window.PLOTLYENV=window.PLOTLYENV || {};                                if (document.getElementById("d7ff73c9-b58d-46e8-b566-40b39381e60c")) {                    Plotly.newPlot(                        "d7ff73c9-b58d-46e8-b566-40b39381e60c",                        [{"mode":"lines","name":"Simulated","x":{"dtype":"i1","bdata":"AQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHyAhIiMkJSYnKCkqKywtLi8wMTIzNDU2Nzg5Ojs8PT4\u002fQEFCQ0RFRkdISUpLTE1OT1BRUlNUVVZXWFlaW1xdXl9gYWJjZA=="},"y":{"dtype":"f8","bdata":"GA1x\u002fEWzwb+jS+HlQjDyv6DPpUsdMae\u002f7QqTflsV7T9WJqOmkAn1vxwQlbfPxwHAhbZL0+bY9r9ESf2Rjw31v4ro7y0FA+6\u002fVnKQACAn+L9Mug4gY7HGvxy9tV0H6+Q\u002fiA7RkHHB4D\u002fD3kw5fOb3P3lc+6HbNfg\u002fxJ\u002fOg7WWyT+MCZ41LkfgP\u002fyeRtEjSuO\u002f8v+hRCI33T8bbepWaEHRPwBoOk8+s28\u002fCi\u002flFfyz5b+IlrmN3u3nP37PRvNnnNc\u002f0gSxEEfFxb+l6wjVACjev0BAaO2z6sk\u002fP\u002f8QcMo64D8aBD+HdZHoP9N4qjLo++4\u002ftphuki2OBkBCO1teLBP5P21KLdqMtuI\u002fM0caBBXi2b8BiHgL803VPzTqAy+2yvU\u002fVGZPHr3c6j+8vpWBsCnQv77ELLQrBfC\u002fMH0T6Lm\u002fqb96cmOjWajmP03dRufhnvA\u002fsOs\u002fnq2Prz\u002fUhSP1s57RPxxW8LlFzdM\u002fHjp\u002fEHzb2z80W0TQYdHyP1iLrssDwPA\u002fRkGquXCW9j+WjxkZg+TwP2UYMjtkc\u002fA\u002f\u002fEloC7ud9T8\u002fMfYtzF3gvxQ0Pduar+W\u002ftn1bjWo77r8+IP+ro830v6OmqyHu9vK\u002fs801LahJ5T9Cn1jdQZzZv+5sOjxyBeY\u002flDjaq+03878wfzqTo8\u002fyv9iA0xafIOW\u002fxKlY+mLCvz9tKKPnxonpP7GY66\u002fFofU\u002fhClQFCAg4z+gH2BMxYSmv0KYTWdUeOo\u002fFArjEYjQ2D9iUmOmhBHwv8qkijpoYf2\u002fPjNS4YejAcBwBmpoX73wv3YEXSfF4OK\u002f4zXQqgjD0T9sDG8IXtLNv0AXcKvpoHK\u002fDZgCq8Hq4z\u002fghgPQ2SvAP8yhkWtgcuE\u002fkdrqOxHw0b\u002fo4hRVXOXhv8D0czgmvui\u002fV22GhxzL+79gkA6h4FPnvzQqOH+oWe+\u002fvtO84ZuL5b\u002fgnkDMbFaDP6n3sOBBAN0\u002fns9TK1Nx7z94gtf8u9viP6Bf8EK6D4a\u002fzrfLvZZWtr8RixuWgvn7v1zEWAI3XgXAPH1wCgqKCcAfDF0s\u002fdoJwO1Kqfsbzf2\u002f8lM+\u002f5usAcA="},"type":"scatter"},{"line":{"dash":"dash"},"mode":"lines","name":"One-step prediction","x":{"dtype":"i1","bdata":"AgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj9AQUJDREVGR0hJSktMTU5PUFFSU1RVVldYWVpbXF1eX2BhYmNk"},"y":{"dtype":"f8","bdata":"GI9gOD2Cub+qNe2HXTbqv3FmWPQhtqC\u002fkCK0E+\u002f05D\u002fk2iyJZlHuv\u002fVmlWTWn\u002fm\u002fhUTRmpF28L8K\u002ff22KFfuv7eNiQkwoOW\u002fKm9BzGZn8b9LRoF9GFrAv9Y+TKpkJd4\u002fNxCo+bkl2D\u002f7JHvk0jjxP51+y4kEcvE\u002fbAg18EVwwj\u002fxwSfyhnXXP70AEieYzNu\u002f9Bp9uEUN1T+yig0+JN7IPyB6kPei12Y\u002flEUKKQBH378JqgcEJT7hP0SJ\u002fLhxA9E\u002fo1fBGOxfv79B5XQv1rrVvxNlsgbMrMI\u002fyvx086tj1z8U47ruBbThP6AFtHKHU+Y\u002fiIb6jblAAECPDGzufRHyP2wdMUfl99o\u002fcWJIyJWm0r\u002ftz6na87POP9JjxufAZ+8\u002f\u002fzh\u002frDNb4z9QekKzBkvHv5opXa9lFue\u002fxb1tQNSNor9zpWVzlVPgPygZby3r8+c\u002fwv8PXAK+pj+84O8WmGTJP1I002KTicw\u002fBYPe5MMS1D9d5St5kB7rPxH7nNiqI+g\u002f+HQMrq1G8D+zCWLvQ1joP75kOOY9tec\u002f2NFq4O0m7z\u002fTQIAnH5bXv7y4ZE2wQN+\u002f6y8FPdPI5b+m2AfnCfvtv0N49ECtVOu\u002fKem4OMSt3j9rKO5nRXTSv6qbyRdmvN8\u002fX3lpTlmy67\u002fNGJpgDRzrvzJM2tOgct6\u002fViIiZYzitj\u002fNyMFl9GbiP0t9WvPALO8\u002faxSdiAuQ2z96lNo28jmgv4wmtYPZEuM\u002fGzyJt3jh0T8K7iYUMSjnvyFsk7+7K\u002fW\u002ftlnpPI1r+b959BsS3B\u002fov8WtEaa9NNu\u002fpEPKy\u002fOYyT\u002fadngtIX3Fv9Bq6X222Gq\u002fQ5LRFxG03D+qvdYYJE63P2xikJm2JNk\u002f8FkXLdrZyb81XQQhbMrZv2a9ac051OG\u002fvzvJlPcG9L8G2x6WLs\u002fgv5PG8HIVl+a\u002fqpcfJ9AM378X4YqJTN57P4Shbc+65dQ\u002fvH9QLCOo5j8Nbr\u002fEey3bP5CB+zs3y3+\u002fRQq2LqsYsL+8DtqaZij0vw8qEL9ky\u002f6\u002fXl8gxiRnAsAe7SNVeaECwCrwnz9XefW\u002f"},"type":"scatter"}],                        {"autosize":true,"height":340,"hovermode":"x unified","legend":{"orientation":"h","x":0,"y":1.02,"yanchor":"bottom"},"margin":{"b":48,"l":48,"r":24,"t":52},"template":{"layout":{"colorway":["#8caaee","#ef9f76"],"font":{"color":"#c6d0f5"},"paper_bgcolor":"#303446","plot_bgcolor":"#303446","xaxis":{"gridcolor":"#414559","zerolinecolor":"#626880"},"yaxis":{"gridcolor":"#414559","zerolinecolor":"#626880"}}},"title":{"text":"Simulated series and AR(1) fit (estimated \u03c6 = 0.721)"},"xaxis":{"title":{"text":"Time step"}},"yaxis":{"title":{"text":"Value"}}},                        {"responsive": true}                    )                };            </script>        </div>
+</div>
+</div>
+</section>
+<section id="compare-the-sample-and-theoretical-acf" class="level3" data-number="3.3">
+<h3 data-number="3.3" class="anchored" data-anchor-id="compare-the-sample-and-theoretical-acf"><span class="header-section-number">3.3</span> Compare the sample and theoretical ACF</h3>
+<p>The generating model has <span class="math inline">\(\rho_X(k)=0.7^k\)</span>, so the theoretical ACF starts at <span class="math inline">\(0.7\)</span> at lag 1 and decays gradually. The sample ACF uses all 2,000 observations and fluctuates around the theoretical curve.</p>
+<div id="e518a524" class="cell" data-execution_count="4">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>centered <span class="op">=</span> series <span class="op">-</span> series.mean()</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>lags <span class="op">=</span> np.arange(<span class="dv">1</span>, <span class="dv">13</span>)</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>sum_squares <span class="op">=</span> centered <span class="op">@</span> centered</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>sample_acf <span class="op">=</span> [(centered[lag:] <span class="op">@</span> centered[:<span class="op">-</span>lag]) <span class="op">/</span> sum_squares <span class="cf">for</span> lag <span class="kw">in</span> lags]</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>theoretical_acf <span class="op">=</span> phi<span class="op">**</span>lags</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>acf_fig <span class="op">=</span> go.Figure()</span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>acf_fig.add_bar(x<span class="op">=</span>lags, y<span class="op">=</span>sample_acf, name<span class="op">=</span><span class="st">"Sample ACF"</span>)</span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>acf_fig.add_scatter(</span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>    x<span class="op">=</span>lags, y<span class="op">=</span>theoretical_acf, mode<span class="op">=</span><span class="st">"lines+markers"</span>,</span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>    marker<span class="op">=</span><span class="bu">dict</span>(symbol<span class="op">=</span><span class="st">"diamond"</span>, size<span class="op">=</span><span class="dv">9</span>), name<span class="op">=</span><span class="st">"Theoretical ACF"</span></span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>acf_fig.update_layout(title<span class="op">=</span><span class="st">"Autocorrelation of the simulated series"</span>,</span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a>                      xaxis_title<span class="op">=</span><span class="st">"Lag"</span>, yaxis_title<span class="op">=</span><span class="st">"Autocorrelation"</span>)</span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a>acf_fig.update_xaxes(tickmode<span class="op">=</span><span class="st">"linear"</span>, dtick<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a>show_plot(acf_fig)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-display">
+<div style="height:340px; width:92%;">                            <div id="d4e34dfe-3b7a-4a97-bbda-82f3708941af" class="plotly-graph-div" style="height:100%; width:100%;"></div>            <script>                window.PLOTLYENV=window.PLOTLYENV || {};                                if (document.getElementById("d4e34dfe-3b7a-4a97-bbda-82f3708941af")) {                    Plotly.newPlot(                        "d4e34dfe-3b7a-4a97-bbda-82f3708941af",                        [{"name":"Sample ACF","x":{"dtype":"i1","bdata":"AQIDBAUGBwgJCgsM"},"y":[0.7152981776810436,0.4979320928094097,0.34095644721300866,0.23398981691561643,0.15145670542578185,0.08197133606432987,0.05502189861483979,0.021926651366561738,-0.001094564200654124,-0.0026018885356858586,-0.004304789658161139,0.016125790132706985],"type":"bar"},{"marker":{"size":9,"symbol":"diamond"},"mode":"lines+markers","name":"Theoretical ACF","x":{"dtype":"i1","bdata":"AQIDBAUGBwgJCgsM"},"y":{"dtype":"f8","bdata":"ZmZmZmZm5j9bj8L1KFzfP7\u002fKoUW289U\u002fP4Lix5i7zj\u002f4J7hYUYPFP\u002fU3aK8+Hr4\u002fXlov4SsVtT9QS0I7CoStP+tnrlw6qaQ\u002frsSNTuvsnD9Ho8mDcT+UP8kX5x7SWIw\u002f"},"type":"scatter"}],                        {"template":{"layout":{"colorway":["#8caaee","#ef9f76"],"font":{"color":"#c6d0f5"},"paper_bgcolor":"#303446","plot_bgcolor":"#303446","xaxis":{"gridcolor":"#414559","zerolinecolor":"#626880"},"yaxis":{"gridcolor":"#414559","zerolinecolor":"#626880"}}},"title":{"text":"Autocorrelation of the simulated series"},"xaxis":{"title":{"text":"Lag"},"tickmode":"linear","dtick":1},"yaxis":{"title":{"text":"Autocorrelation"}},"margin":{"l":48,"r":24,"t":52,"b":48},"legend":{"orientation":"h","x":0,"y":1.02,"yanchor":"bottom"},"height":340,"autosize":true,"hovermode":"x unified"},                        {"responsive": true}                    )                };            </script>        </div>
+</div>
+</div>
+</section>
+</section>
+<section id="related-topics" class="level2" data-number="4">
+<h2 data-number="4" class="anchored" data-anchor-id="related-topics"><span class="header-section-number">4</span> Related Topics</h2>
 <ul>
 <li><a href="../topics/time-series-analysis.html">Time Series Analysis</a></li>
+<li><a href="../topics/moving-average-processes.html">Moving Average Processes</a></li>
+<li><a href="../topics/arma-processes.html">ARMA Processes</a></li>
 </ul>
 
 
@@ -432,7 +612,9 @@ Backlinks
 <li><a href="../topics/arma-processes.html">ARMA Processes</a></li>
 <li><a href="../topics/causality-and-invertibility.html">Causality and Invertibility</a></li>
 <li><a href="../topics/durbin-levinson-algorithm.html">Durbin-Levinson Algorithm</a></li>
+<li><a href="../topics/rolling-origin-forecast-evaluation.html">Forecast Evaluation with Rolling Origins</a></li>
 <li><a href="../topics/moving-average-processes.html">Moving Average Processes</a></li>
+<li><a href="../topics/multi-step-forecasts-and-prediction-intervals.html">Multi-Step Forecasts and Prediction Intervals</a></li>
 <li><a href="../topics/partial-autocorrelation-function.html">Partial Autocorrelation Function</a></li>
 <li><a href="../topics/time-series-analysis.html">Time Series Analysis</a></li>
 <li><a href="../topics/time-series-fundamentals.html">Time Series Fundamentals</a></li>

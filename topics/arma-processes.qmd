@@ -1,20 +1,77 @@
 ---
+id: arma-processes
+aliases: []
+tags: [time-series]
 title: ARMA Processes
 author: John Robin Inston
 date: 2026-09-25
 number-sections: true
 title-block-banner: false
+code-fold: true
+jupyter: website
 ---
 
-### ARMA(p,q) Processes
+```{python}
+import numpy as np
+from statsmodels.tsa.arima.model import ARIMA
+from statsmodels.tsa.arima_process import ArmaProcess
+import plotly.graph_objects as go
+from IPython.display import HTML, display
+
+frappe = go.layout.Template(layout=go.Layout(
+    paper_bgcolor="#303446",
+    plot_bgcolor="#303446",
+    font=dict(color="#c6d0f5"),
+    colorway=["#8caaee", "#ef9f76"],
+    xaxis=dict(gridcolor="#414559", zerolinecolor="#626880"),
+    yaxis=dict(gridcolor="#414559", zerolinecolor="#626880"),
+))
+
+
+def show_plot(fig, load_plotly=False):
+    fig.update_layout(
+        template=frappe, height=340, autosize=True, hovermode="x unified",
+        margin=dict(l=48, r=24, t=52, b=48),
+        legend=dict(orientation="h", x=0, y=1.02, yanchor="bottom"),
+    )
+    display(HTML(fig.to_html(
+        full_html=False,
+        include_plotlyjs="cdn" if load_plotly else False,
+        default_width="92%", config=dict(responsive=True),
+    )))
+```
+
+## Introduction
+
+ARMA models describe stationary time series with both persistence and
+short-lived effects from shocks. In Box-Jenkins forecasting, they provide
+the stationary model fitted after any necessary differencing. This note
+explains how the two components interact and fits an ARMA(1,1) example.
+
+## Definition and Properties
+
 :::{.definition data-title="ARMA(p,q) Process"}
 
 A time series $\{X_t\}$ is $ARMA(p,q)$ if it is stationary and satisfies
 $$
-\phi(B)X_t = \theta(B)Z_t, \qquad Z_t \sim [[white-noise|WN]](0,\sigma_Z^2),
+\phi(B)X_t = \theta(B)Z_t.
 $$
+
+Here $B$ is the backshift operator, defined by $B^jX_t=X_{t-j}$.
+The innovations $Z_t$ are [[time-series-fundamentals#white-noise|white noise]]
+with variance $\sigma_Z^2$.
+
 with $\phi(B) = 1-\phi_1B-\dots-\phi_pB^p$ and
 $\theta(B) = 1+\theta_1B+\dots+\theta_qB^q$ sharing no common roots.
+
+:::
+
+:::{.intuition}
+
+In an ARMA(1,1), a shock affects the observation immediately. One step
+later it affects the series through both the lagged observation and the
+explicit MA term. From then on, the AR coefficient propagates whatever
+effect is left, which helps explain the gradual decay in autocorrelation.
 
 :::
 
@@ -33,15 +90,42 @@ See [[causality-and-invertibility]] for details and proofs.
 
 :::
 
-Neither the ACF nor PACF of a general $ARMA(p,q)$ process cuts off at a finite
-lag — both decay geometrically (a "tapering" pattern) after lag
-$\max(p,q)-\text{something}$, which makes order identification harder in
-practice than for pure AR or MA models; this motivates using information
-criteria (see [[model-selection]]) alongside ACF/PACF plots.
+For mixed ARMA models, the
+[[autocovariance-and-autocorrelation-function|ACF]] and
+[[partial-autocorrelation-function|PACF]] typically taper with lag.
+The ACF follows the AR recursion after lag $q$. In practice, use these
+plots alongside [[model-selection|information criteria]] to choose orders.
 
 Non-stationary generalizations are given by [[arima-processes|ARIMA(p,d,q)]]
 (via differencing) and [[sarima-processes|SARIMA]] (adding seasonal structure).
 
-### References
+## Python Application
+
+Simulate an ARMA(1,1) with AR coefficient $0.6$ and MA coefficient $0.4$.
+Discard 200 initial values to reduce the effect of starting the
+simulation at zero. Fit the model by maximum likelihood and overlay
+one-step predictions on the first 100 retained observations.
+
+```{python}
+rng = np.random.default_rng(42)
+process = ArmaProcess([1, -0.6], [1, 0.4])
+series = process.generate_sample(1500, burnin=200, distrvs=rng.normal)
+fit = ARIMA(series, order=(1, 0, 1), trend="n").fit()
+print(f"Estimated AR coefficient: {fit.arparams[0]:.3f}")
+print(f"Estimated MA coefficient: {fit.maparams[0]:.3f}")
+
+window = slice(0, 100)
+fig = go.Figure()
+fig.add_scatter(y=series[window], name="Simulated series", mode="lines")
+fig.add_scatter(y=fit.fittedvalues[window], name="One-step prediction",
+                mode="lines", line=dict(dash="dash"))
+fig.update_layout(xaxis_title="Time step", yaxis_title="Value")
+show_plot(fig, load_plotly=True)
+```
+
+## Related Topics
+
 - [[time-series-analysis]]
 - [[time-series-best-linear-predictors]]
+- [[arima-processes]]
+- [[model-selection]]

@@ -28,6 +28,41 @@ ul.task-list li input[type="checkbox"] {
   margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
   vertical-align: middle;
 }
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
 </style>
 
 
@@ -358,8 +393,10 @@ window.Quarto = {
     <h2 id="toc-title">On this page</h2>
    
   <ul>
-  <li><a href="#causality-and-invertibility" id="toc-causality-and-invertibility" class="nav-link active" data-scroll-target="#causality-and-invertibility"><span class="header-section-number">0.1</span> Causality and Invertibility</a></li>
-  <li><a href="#references" id="toc-references" class="nav-link" data-scroll-target="#references"><span class="header-section-number">0.2</span> References</a></li>
+  <li><a href="#introduction" id="toc-introduction" class="nav-link active" data-scroll-target="#introduction"><span class="header-section-number">1</span> Introduction</a></li>
+  <li><a href="#definition-and-properties" id="toc-definition-and-properties" class="nav-link" data-scroll-target="#definition-and-properties"><span class="header-section-number">2</span> Definition and Properties</a></li>
+  <li><a href="#python-application" id="toc-python-application" class="nav-link" data-scroll-target="#python-application"><span class="header-section-number">3</span> Python Application</a></li>
+  <li><a href="#related-topics" id="toc-related-topics" class="nav-link" data-scroll-target="#related-topics"><span class="header-section-number">4</span> Related Topics</a></li>
   </ul>
 </nav>
     </div>
@@ -398,28 +435,65 @@ window.Quarto = {
 </header>
 
 
-<section id="causality-and-invertibility" class="level3" data-number="0.1">
-<h3 data-number="0.1" class="anchored" data-anchor-id="causality-and-invertibility"><span class="header-section-number">0.1</span> Causality and Invertibility</h3>
+<div id="0fbcaa6f" class="cell" data-execution_count="1">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> numpy.polynomial <span class="im">import</span> Polynomial</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<section id="introduction" class="level2" data-number="1">
+<h2 data-number="1" class="anchored" data-anchor-id="introduction"><span class="header-section-number">1</span> Introduction</h2>
+<p>The roots of an ARMA model help determine whether the process can be generated from past shocks and whether those shocks can be recovered from observations. These checks matter when choosing a parameterization and interpreting fitted residuals.</p>
+</section>
+<section id="definition-and-properties" class="level2" data-number="2">
+<h2 data-number="2" class="anchored" data-anchor-id="definition-and-properties"><span class="header-section-number">2</span> Definition and Properties</h2>
 <div class="definition" data-title="Causality">
-<p>An <span class="math inline">\(ARMA(p,q)\)</span> process <span class="math inline">\(\phi(B)X_t = \theta(B)Z_t\)</span> is <strong>causal</strong> (a causal function of <span class="math inline">\(\{Z_t\}\)</span>) if there exist coefficients <span class="math inline">\(\{\psi_j\}\)</span> with <span class="math inline">\(\sum_{j=0}^\infty |\psi_j| &lt; \infty\)</span> such that <span class="math display">\[
+<p>An <a href="../topics/arma-processes.html">ARMA</a> process <span class="math inline">\(\phi(B)X_t = \theta(B)Z_t\)</span> is <strong>causal</strong> (a causal function of <span class="math inline">\(\{Z_t\}\)</span>) if there exist coefficients <span class="math inline">\(\{\psi_j\}\)</span> with <span class="math inline">\(\sum_{j=0}^\infty |\psi_j| &lt; \infty\)</span> such that <span class="math display">\[
 X_t = \sum_{j=0}^\infty \psi_j Z_{t-j} = \psi(B)Z_t.
-\]</span> Causality means <span class="math inline">\(X_t\)</span> depends only on present and past shocks, never future ones — required for the process to be interpretable as being <em>generated</em> over time and hence for real-time forecasting.</p>
+\]</span> Causality means <span class="math inline">\(X_t\)</span> depends only on present and past shocks, never future ones - required for the process to be interpretable as being <em>generated</em> over time and hence for real-time forecasting.</p>
 </div>
 <div class="definition" data-title="Invertibility">
 <p>The process is <strong>invertible</strong> if there exist <span class="math inline">\(\{\pi_j\}\)</span> with <span class="math inline">\(\sum_{j=0}^\infty|\pi_j|&lt;\infty\)</span> such that <span class="math display">\[
 Z_t = \sum_{j=0}^\infty \pi_j X_{t-j} = \pi(B)X_t.
-\]</span> Invertibility means the driving noise can be recovered from (an infinite history of) the observed series — required for consistent one-step-ahead prediction and residual-based estimation.</p>
+\]</span> Invertibility lets us recover the model’s innovations from the history of the observed series.</p>
+</div>
+<div class="intuition">
+<p>Causality runs from shocks to observations. Invertibility runs from observations back to shocks. For an MA(1), recovering a shock means subtracting the previous shock’s contribution. If the absolute MA coefficient is less than one, errors in the starting shock shrink as that subtraction is repeated.</p>
 </div>
 <div class="theorem" data-title="Root Conditions">
 <p>For <span class="math inline">\(\phi(B)X_t=\theta(B)Z_t\)</span> with <span class="math inline">\(\phi,\theta\)</span> sharing no common zeroes: - The process is causal iff <span class="math inline">\(\phi(z) \neq 0\)</span> for all <span class="math inline">\(|z|\leq 1\)</span> (roots of <span class="math inline">\(\phi\)</span> outside the unit circle). - The process is invertible iff <span class="math inline">\(\theta(z)\neq 0\)</span> for all <span class="math inline">\(|z|\leq 1\)</span> (roots of <span class="math inline">\(\theta\)</span> outside the unit circle).</p>
 </div>
-<p>Consequences: - <span class="math inline">\(MA(q)\)</span> processes are always causal but only invertible when <span class="math inline">\(\theta(z)\)</span>’s roots lie outside the unit circle (see <a href="../topics/moving-average-processes.html">Moving Average Processes</a>). - <span class="math inline">\(AR(p)\)</span> processes are always invertible but only causal (stationary) when <span class="math inline">\(\phi(z)\)</span>’s roots lie outside the unit circle (see <a href="../topics/autoregressive-processes.html">Autoregressive Processes</a>). - Any non-invertible <span class="math inline">\(MA\)</span> model has an observationally equivalent invertible representation with the same ACF (obtained by flipping roots inside the unit circle to their reciprocals), which is why estimation routines always return the invertible solution.</p>
+<p>Consequences: - <span class="math inline">\(MA(q)\)</span> processes are always causal but only invertible when <span class="math inline">\(\theta(z)\)</span>’s roots lie outside the unit circle (see <a href="../topics/moving-average-processes.html">Moving Average Processes</a>). - <span class="math inline">\(AR(p)\)</span> processes are always invertible but only causal (stationary) when <span class="math inline">\(\phi(z)\)</span>’s roots lie outside the unit circle (see <a href="../topics/autoregressive-processes.html">Autoregressive Processes</a>). - For an MA model with no roots on the unit circle, reflecting roots inside the circle to their reciprocal conjugates and rescaling the innovation variance gives an invertible model with the same autocovariances.</p>
 </section>
-<section id="references" class="level3" data-number="0.2">
-<h3 data-number="0.2" class="anchored" data-anchor-id="references"><span class="header-section-number">0.2</span> References</h3>
+<section id="python-application" class="level2" data-number="3">
+<h2 data-number="3" class="anchored" data-anchor-id="python-application"><span class="header-section-number">3</span> Python Application</h2>
+<p>Check one AR polynomial and two MA polynomials for an ARMA(1,1). NumPy’s Polynomial takes coefficients in ascending powers. The AR coefficient is <span class="math inline">\(0.7\)</span> in both cases, while the MA coefficient changes from <span class="math inline">\(0.5\)</span> to <span class="math inline">\(2\)</span>.</p>
+<div id="4507aa93" class="cell" data-execution_count="2">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>ar_roots <span class="op">=</span> Polynomial([<span class="dv">1</span>, <span class="op">-</span><span class="fl">0.7</span>]).roots()</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Causal:"</span>, np.<span class="bu">all</span>(np.<span class="bu">abs</span>(ar_roots) <span class="op">&gt;</span> <span class="dv">1</span>))</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> theta <span class="kw">in</span> (<span class="fl">0.5</span>, <span class="fl">2.0</span>):</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>    ma_roots <span class="op">=</span> Polynomial([<span class="dv">1</span>, theta]).roots()</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"MA coefficient </span><span class="sc">{</span>theta<span class="sc">}</span><span class="ss">: invertible ="</span>, np.<span class="bu">all</span>(np.<span class="bu">abs</span>(ma_roots) <span class="op">&gt;</span> <span class="dv">1</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>Causal: True
+MA coefficient 0.5: invertible = True
+MA coefficient 2.0: invertible = False</code></pre>
+</div>
+</div>
+<p>Both examples are causal. Only the first is invertible, even though the two MA components have the same lag-1 autocorrelation.</p>
+</section>
+<section id="related-topics" class="level2" data-number="4">
+<h2 data-number="4" class="anchored" data-anchor-id="related-topics"><span class="header-section-number">4</span> Related Topics</h2>
 <ul>
 <li><a href="../topics/arma-processes.html">ARMA Processes</a></li>
 <li><a href="../topics/time-series-analysis.html">Time Series Analysis</a></li>
+<li><a href="../topics/moving-average-processes.html">Moving Average Processes</a></li>
+<li><a href="../topics/autoregressive-processes.html">Autoregressive Processes</a></li>
 </ul>
 
 

@@ -1,20 +1,63 @@
 ---
+id: time-series-decomposition
+aliases: []
+tags: [time-series]
 title: Time Series Decomposition
 author: John Robin Inston
 date: 2026-09-25
 number-sections: true
 title-block-banner: false
+code-fold: true
+jupyter: website
 ---
 
-### Time Series Decomposition
-In general, a [[time-series|time series]] is composed of a deterministic
-element (which we are interested in describing) and a random element (noise).
+```{python}
+import numpy as np
+from plotly.subplots import make_subplots
+from statsmodels.tsa.seasonal import STL
+import plotly.graph_objects as go
+from IPython.display import HTML, display
+
+frappe = go.layout.Template(layout=go.Layout(
+    paper_bgcolor="#303446",
+    plot_bgcolor="#303446",
+    font=dict(color="#c6d0f5"),
+    colorway=["#8caaee", "#ef9f76"],
+    xaxis=dict(gridcolor="#414559", zerolinecolor="#626880"),
+    yaxis=dict(gridcolor="#414559", zerolinecolor="#626880"),
+))
+
+
+def show_plot(fig, load_plotly=False):
+    fig.update_layout(
+        template=frappe, height=600, autosize=True, hovermode="x unified",
+        margin=dict(l=48, r=24, t=52, b=48),
+        legend=dict(orientation="h", x=0, y=1.02, yanchor="bottom"),
+    )
+    display(HTML(fig.to_html(
+        full_html=False,
+        include_plotlyjs="cdn" if load_plotly else False,
+        default_width="92%", config=dict(responsive=True),
+    )))
+```
+
+## Introduction
+
+Decomposition separates a time series into a trend, a repeating
+seasonal pattern, and a remainder. It helps explain changes in monthly
+sales or traffic by separating slow changes in level from regular
+calendar fluctuations.
+
+## Definition and Properties
+
+A [[time-series-fundamentals|time series]] can often be described with a
+systematic component and a remainder.
 The deterministic element of a time series can take numerous forms but in
 practice typically consists of a **trend component** (describing the tendency
 of the series to move consistently in a certain direction) and a **seasonal
 component** (describing the predictable oscillations of the series at a fixed
 period). This leaves the **remainder/irregular component**, ideally close to
-stationary [[white-noise|white noise]].
+stationary [[time-series-fundamentals#white-noise|white noise]].
 
 :::{.definition data-title="Additive and Multiplicative Decomposition"}
 
@@ -23,12 +66,22 @@ $$
 $$
 where $m_t$ is the trend, $s_t$ the seasonal component ($s_{t+p}=s_t$ for
 period $p$), and $Y_t$ the (stationary) remainder. The multiplicative form is
-used when seasonal/noise fluctuations scale with the trend level, and reduces
-to the additive form under a log transform.
+used when seasonal and noise fluctuations scale with the trend level. It
+becomes additive under a log transform when all components are positive.
+
+:::
+
+:::{.intuition}
+
+Imagine monthly sales are rising slowly and peak each December. The
+trend smooths over the yearly cycle, and the seasonal component captures
+the typical December increase. Subtract both from the observed sales to
+see which months were unusual after allowing for these patterns.
 
 :::
 
 ### Estimating the Trend and Seasonal Components
+
 **Moving average smoothing.** The trend can be estimated by a symmetric moving
 average that averages out the seasonal and noise components, e.g. for period
 $p$ even,
@@ -36,7 +89,7 @@ $$
 \hat m_t = \frac{1}{p}\left(\tfrac12 x_{t-p/2} + x_{t-p/2+1} + \dots + x_{t+p/2-1} + \tfrac12 x_{t+p/2}\right).
 $$
 This is closely related to the use of the backshift/differencing operators
-discussed for [[arima-processes|ARIMA]] models — seasonal differencing
+discussed for [[arima-processes|ARIMA]] models - seasonal differencing
 $(1-B^p)$ is an alternative, purely stochastic way to remove $s_t$ without ever
 estimating it explicitly.
 
@@ -52,18 +105,52 @@ official-statistics-agency alternatives combining moving-average filters with
 model-based (ARIMA) extrapolation at the series ends.
 
 ### Relation to Other Approaches
+
 - **[[sarima-processes|SARIMA]]** models seasonality stochastically via
   seasonal differencing/ARMA terms rather than as a fixed deterministic
   component.
 - **[[state-space-models-and-the-kalman-filter|Structural time-series models]]**
   treat trend and seasonal components as their own latent stochastic processes
-  (e.g. local level + seasonal), estimated jointly via the Kalman filter — a
+  (e.g. local level + seasonal), estimated jointly via the Kalman filter - a
   probabilistic generalization of classical decomposition.
 - **[[wavelet-analysis]]** offers a multiresolution decomposition when the
   notion of a single fixed "trend" and "seasonal" scale is inadequate (e.g.
   evolving cycles).
 
-### References
+## Python Application
+
+Simulate ten years of monthly observations with a rising trend and a
+repeating seasonal pattern. Use STL with period 12 to estimate the
+components. The remainder shows variation left after removing the
+estimated trend and seasonal effects.
+
+```{python}
+rng = np.random.default_rng(42)
+months = np.arange(120)
+series = 10 + 0.04 * months + 2 * np.sin(2 * np.pi * months / 12)
+series += rng.normal(scale=0.5, size=len(months))
+decomposition = STL(series, period=12, robust=True).fit()
+components = {
+    "Observed": series,
+    "Trend": decomposition.trend,
+    "Seasonal": decomposition.seasonal,
+    "Remainder": decomposition.resid,
+}
+
+fig = make_subplots(rows=4, cols=1, shared_xaxes=True)
+for row, (name, values) in enumerate(components.items(), start=1):
+    fig.add_scatter(
+        x=months, y=values, mode="lines", name=name,
+        row=row, col=1, showlegend=False,
+    )
+    fig.update_yaxes(title_text=name, row=row, col=1)
+fig.update_xaxes(title_text="Month", row=4, col=1)
+show_plot(fig, load_plotly=True)
+
+```
+
+## Related Topics
+
 - [[time-series-analysis]]
 - [[sarima-processes]]
 - [[state-space-models-and-the-kalman-filter]]

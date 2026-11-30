@@ -326,7 +326,7 @@ $$
 \int_{B(0,R)}u\partial_{x_i}v~dx=-\int_{B(0,R)}v\partial_{x_i}u~dx + \int_{\partial B(0,R)}uv\nu_i~dS,
 $$
 where $\nu=(\nu_1, ..., \nu_D)$ is the outward unit normal to the boundary
-$\partial B(0,R)$ — a sphere with radius $R>0$ and $dS$ is the surface measure
+$\partial B(0,R)$ - a sphere with radius $R>0$ and $dS$ is the surface measure
 on $\partial B(0,R)$.
 
 :::
@@ -446,7 +446,7 @@ undefined in most of space).
 A more robust alternative is **Denoising Score Matching (DSM)**
 (Vincent, 2011),
 which is principled and scalable. By picking a noise distribution
-$p_\sigma(\tilde{x} | x)$ — typically Gaussian, so
+$p_\sigma(\tilde{x} | x)$ - typically Gaussian, so
 $\tilde{x} = x + \sigma\epsilon$ with $\epsilon \sim \mathcal{N}(0, I)$ - you
 slightly corrupt the data and instead of trying to learn the score of
 $p_{\text{data}}$, you learn the score of the *smoothed distribution*
@@ -458,14 +458,14 @@ across all of $\mathbb{R}^D$, giving you a smooth, well-defined score
 everywhere.
 
 The remaining problem is that $\nabla_{\tilde{x}} \log p_\sigma(\tilde{x})$ is
-still intractable — you can't evaluate that integral. But here's the key move:
+still intractable - you can't evaluate that integral. But here's the key move:
 Vincent (2011) showed that minimizing the SM loss on $p_\sigma$ is
 **equivalent** to minimizing a loss that conditions on the clean data point $x$
 
 $$\mathcal{L}_{\text{DSM}}(\phi;\sigma) = \frac{1}{2}\mathbb{E}_{x \sim p_{\text{data}},, \tilde{x} \sim p_\sigma(\cdot|x)}\left[\left| s_\phi(\tilde{x};\sigma) - \nabla_{\tilde{x}} \log p_\sigma(\tilde{x}|x) \right|_2^2\right].$$
 
-The crucial point is that $\nabla_{\tilde{x}} \log p_\sigma(\tilde{x}|x)$ — the
-score of the _conditional_ — is completely tractable because you chose
+The crucial point is that $\nabla_{\tilde{x}} \log p_\sigma(\tilde{x}|x)$ - the
+score of the _conditional_ - is completely tractable because you chose
 $p_\sigma(\tilde{x}|x)$. For a Gaussian kernel it works out to
 
 $$\nabla_{\tilde{x}} \log p_\sigma(\tilde{x}|x) = -\frac{\tilde{x} - x}{\sigma^2},$$
@@ -478,7 +478,7 @@ data $x$ likely came from.
 
 This is exactly why DSM is the foundation of diffusion models. If you run DSM
 at many noise scales $\sigma_1 < \sigma_2 < \cdots < \sigma_T$, you get a score
-network $s_\phi(x, t)$ that knows how to denoise at every level of corruption —
+network $s_\phi(x, t)$ that knows how to denoise at every level of corruption -
 and running the reverse SDE from pure noise is just iteratively applying this
 denoising direction, which is the diffusion model sampling procedure.
 

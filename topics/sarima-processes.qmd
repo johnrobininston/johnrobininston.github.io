@@ -1,12 +1,54 @@
 ---
+id: sarima-processes
+aliases: []
+tags: [time-series]
 title: SARIMA Processes
 author: John Robin Inston
 date: 2026-09-25
 number-sections: true
 title-block-banner: false
+code-fold: true
+jupyter: website
 ---
 
-### SARIMA(p,d,q)(P,D,Q)$_s$ Processes
+```{python}
+import numpy as np
+from statsmodels.tsa.statespace.sarimax import SARIMAX
+import plotly.graph_objects as go
+from IPython.display import HTML, display
+
+frappe = go.layout.Template(layout=go.Layout(
+    paper_bgcolor="#303446",
+    plot_bgcolor="#303446",
+    font=dict(color="#c6d0f5"),
+    colorway=["#8caaee", "#ef9f76"],
+    xaxis=dict(gridcolor="#414559", zerolinecolor="#626880"),
+    yaxis=dict(gridcolor="#414559", zerolinecolor="#626880"),
+))
+
+
+def show_plot(fig, load_plotly=False):
+    fig.update_layout(
+        template=frappe, height=340, autosize=True, hovermode="x unified",
+        margin=dict(l=48, r=24, t=52, b=48),
+        legend=dict(orientation="h", x=0, y=1.02, yanchor="bottom"),
+    )
+    display(HTML(fig.to_html(
+        full_html=False,
+        include_plotlyjs="cdn" if load_plotly else False,
+        default_width="92%", config=dict(responsive=True),
+    )))
+```
+
+## Introduction
+
+Seasonal ARIMA extends ARIMA to series that repeat at regular intervals,
+such as monthly demand or quarterly production. The model accounts for
+ordinary lag effects and dependence between observations in the same
+position of successive seasons.
+
+## Definition and Properties
+
 Many time series (e.g. monthly sales, quarterly GDP) exhibit both ordinary
 (short-lag) dependence and **seasonal** dependence at a fixed periodicity $s$
 (e.g. $s=12$ for monthly data). The **seasonal ARIMA** model extends
@@ -27,19 +69,61 @@ where:
 
 :::
 
-Seasonal differencing $(1-B^s)X_t = X_t - X_{t-s}$ removes deterministic (or
-slowly evolving) seasonal patterns, analogous to how ordinary differencing
-removes trend.
+:::{.intuition}
 
-Model identification proceeds as for $ARMA$, but examining the ACF/PACF at the
+For monthly data, a one-step difference compares this month with last
+month. A seasonal difference compares this month with the same month
+last year. The latter can remove a repeated calendar pattern while
+leaving the shorter-run movements available for modeling.
+
+:::
+
+Seasonal differencing $(1-B^s)X_t = X_t - X_{t-s}$ cancels an exactly
+repeating seasonal component and can also remove seasonal unit roots.
+
+Model identification proceeds as for [[arma-processes|ARMA]], using the
+[[autocovariance-and-autocorrelation-function|ACF]] and
+[[partial-autocorrelation-function|PACF]] at the
 *seasonal* lags $s, 2s, 3s,\dots$ in addition to the low lags, since seasonal
 AR/MA orders manifest there.
 
 An alternative to differencing out seasonality is explicit decomposition into
-trend + seasonal + remainder components — see [[time-series-decomposition]] —
+trend + seasonal + remainder components - see [[time-series-decomposition]] -
 which is often preferred for interpretability or when the seasonal pattern is
 closer to deterministic than stochastic.
 
-### References
+## Python Application
+
+Simulate a monthly series whose change from the same month a year ago
+follows an AR(1). Fit a SARIMA(1,0,0)(0,1,0) with period 12 and compare
+a 12-month forecast with observations held out at the end.
+
+```{python}
+rng = np.random.default_rng(42)
+period = 12
+series = np.zeros(180)
+seasonal_change = 0.0
+for step in range(period, len(series)):
+    seasonal_change = 0.5 * seasonal_change + rng.normal()
+    series[step] = series[step - period] + seasonal_change
+
+split = len(series) - period
+fit = SARIMAX(series[:split], order=(1, 0, 0),
+              seasonal_order=(0, 1, 0, period)).fit(disp=False)
+forecast = fit.forecast(period)
+time = np.arange(len(series))
+fig = go.Figure()
+fig.add_scatter(x=time[-48:], y=series[-48:], mode="lines", name="Observed")
+fig.add_scatter(x=time[split:], y=forecast, mode="lines",
+                name="Forecast", line=dict(dash="dash"))
+fig.add_vline(x=split - 1, line_dash="dot", line_color="#a5adce")
+fig.update_layout(xaxis_title="Month", yaxis_title="Value")
+show_plot(fig, load_plotly=True)
+```
+
+## Related Topics
+
 - [[time-series-analysis]]
 - [[arima-processes]]
+- [[time-series-decomposition]]
+- [[ljung-box-test]]
